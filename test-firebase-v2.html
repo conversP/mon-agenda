@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon Agenda - Test Firebase V300</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f9;color:#243448;font:18px Arial,sans-serif}
+header{background:#2465b5;color:white;text-align:center;padding:20px}
+h1{margin:0 0 8px}
+main{max-width:850px;margin:auto;padding:15px}
+.card{background:white;border:1px solid #b8c7da;border-radius:12px;padding:18px;margin-bottom:15px}
+label{display:block;font-weight:bold;margin-top:12px}
+input,button{width:100%;padding:12px;margin:6px 0;font:inherit;border-radius:8px}
+input{border:1px solid #a9bfd4}
+button{border:0;background:#2465b5;color:white;font-weight:bold;cursor:pointer;min-height:50px}
+button:disabled{background:#a0aab5;cursor:default}
+.green{background:#087e48}
+.orange{background:#be5908}
+.red{background:#b42318}
+.purple{background:#7952b3}
+#status{background:#fff3cd;padding:15px;border-radius:8px;overflow-wrap:anywhere}
+.result{padding:12px;margin:8px 0;border-radius:8px;overflow-wrap:anywhere}
+.success{background:#dff4e7;color:#166534}
+.error{background:#ffe4e4;color:#a52525}
+.info{background:#e8eff8}
+footer{text-align:center;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>📅 Mon Agenda</h1>
+V300 SYNC - Test Firebase V2
+</header>
+
+<main>
+<div class="card">
+<h2>🔐 Connexion personnelle</h2>
+
+<form id="loginForm">
+<label>Adresse e-mail Firebase</label>
+<input id="email" type="email" required autocomplete="username">
+
+<label>Mot de passe Firebase</label>
+<input id="password" type="password" required autocomplete="current-password">
+
+<button id="login" class="green" type="submit" disabled>
+Se connecter
+</button>
+</form>
+
+<button id="logout" class="red" disabled>
+Se déconnecter
+</button>
+
+<p id="status">Initialisation de Firebase...</p>
+</div>
+
+<div class="card">
+<h2>🔄 Tests de fonctionnement</h2>
+
+<p>Ces essais utilisent uniquement des données fictives.</p>
+
+<button id="write" class="green" disabled>
+1. Tester l'enregistrement
+</button>
+
+<button id="read" disabled>
+2. Tester la lecture
+</button>
+
+<button id="update" class="purple" disabled>
+3. Tester la modification
+</button>
+
+<button id="security" class="orange" disabled>
+4. Tester la sécurité
+</button>
+
+<button id="remove" class="red" disabled>
+5. Supprimer la donnée de test
+</button>
+</div>
+
+<div class="card">
+<h2>📋 Résultats des essais</h2>
+<div id="results" role="log" aria-live="polite"></div>
+<button id="clear">Effacer les résultats affichés</button>
+</div>
+</main>
+
+<footer>
+<strong>Philippe CONVERS &amp; Microsoft Copilot</strong>
+<p>Conception et développement collaboratif</p>
+<p>Décembre 2026</p>
+</footer>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+
+function log(text,type="info"){
+    const p=document.createElement("div");
+    p.className="result "+type;
+    p.textContent=text;
+    $("results").prepend(p);
+}
+
+$("clear").onclick=()=>$("results").replaceChildren();
+
+window.addEventListener("error",e=>{
+    log("Erreur : "+e.message,"error");
+});
+
+async function initialize(){
+
+try{
+
+const base="https://www.gstatic.com/firebasejs/13.5.1/";
+
+const [A,U,F]=await Promise.all([
+    import(base+"firebase-app.js"),
+    import(base+"firebase-auth.js"),
+    import(base+"firebase-firestore.js")
+]);
+
+const config={
+    apiKey:"AIzaSyAmnhl2NdoSIZl9mLpcB6c9ikENe8-viyM",
+    authDomain:"mon-agenda-sync-57df1.firebaseapp.com",
+    projectId:"mon-agenda-sync-57df1",
+    storageBucket:"mon-agenda-sync-57df1.firebasestorage.app",
+    messagingSenderId:"491172254538",
+    appId:"1:491172254538:web:ea3f7b789d5e5f210de7b3"
+};
+
+const uid="ZfBDVj1LDXdajdVlRzdXKWGAjhx1";
+
+const app=A.initializeApp(config);
+const auth=U.getAuth(app);
+const db=F.getFirestore(app);
+
+await U.setPersistence(auth,U.inMemoryPersistence);
+
+const anonymousApp=A.initializeApp(config,"security-test");
+const anonymousAuth=U.getAuth(anonymousApp);
+await U.setPersistence(anonymousAuth,U.inMemoryPersistence);
+await U.signOut(anonymousAuth);
+const anonymousDb=F.getFirestore(anonymousApp);
+
+const ref=F.doc(db,"users",uid,"tests","connexion");
+
+let busy=false;
+
+const testButtons=["write","read","update","security","remove"];
+
+function refresh(){
+    const user=auth.currentUser;
+    const allowed=user&&user.uid===uid;
+
+    $("login").disabled=busy||!!user;
+    $("logout").disabled=busy||!user;
+
+    testButtons.forEach(id=>{
+        $(id).disabled=busy||!allowed;
+    });
+
+    $("status").textContent=allowed?
+        "🟢 Compte personnel connecté.":
+        user?"🔴 Compte non autorisé.":
+        "🟠 Firebase prêt. Vous pouvez vous connecter.";
+}
+
+async function run(fn){
+    if(busy)return;
+    busy=true;
+    refresh();
+
+    try{
+        await fn();
+    }catch(e){
+        log("❌ "+(e.code||e.message),"error");
+    }finally{
+        busy=false;
+        refresh();
+    }
+}
+
+$("loginForm").onsubmit=e=>{
+    e.preventDefault();
+
+    run(async()=>{
+        try{
+            await U.signInWithEmailAndPassword(
+                auth,
+                $("email").value.trim(),
+                $("password").value
+            );
+
+            if(auth.currentUser.uid!==uid){
+                await U.signOut(auth);
+                throw Error("Compte non autorisé.");
+            }
+
+            log("✅ Connexion réussie.","success");
+        }finally{
+            $("password").value="";
+        }
+    });
+};
+
+$("logout").onclick=()=>run(async()=>{
+    await U.signOut(auth);
+    log("Déconnexion effectuée.");
+});
+
+$("write").onclick=()=>run(async()=>{
+    await F.setDoc(ref,{
+        message:"Test Mon Agenda V300",
+        valeur:100,
+        dateCreation:F.serverTimestamp()
+    });
+
+    log("✅ Enregistrement réussi : 100.","success");
+});
+
+$("read").onclick=()=>run(async()=>{
+    const snap=await F.getDocFromServer(ref);
+
+    if(!snap.exists())
+        throw Error("Effectuez d'abord le test 1.");
+
+    log("✅ Lecture réussie : "+snap.data().valeur,"success");
+});
+
+$("update").onclick=()=>run(async()=>{
+    await F.updateDoc(ref,{
+        valeur:200,
+        dateModification:F.serverTimestamp()
+    });
+
+    const snap=await F.getDocFromServer(ref);
+
+    if(!snap.exists()||snap.data().valeur!==200)
+        throw Error("Modification non confirmée.");
+
+    log("✅ Modification réussie : 200.","success");
+});
+
+async function denied(label,fn){
+    try{
+        await fn();
+        log("❌ ALERTE : "+label+" autorisé.","error");
+    }catch(e){
+        if(e.code==="permission-denied"){
+            log("✅ "+label+" : refusé.","success");
+        }else{
+            log("⚠ Test non concluant : "+label+
+                " / "+(e.code||e.message),"error");
+        }
+    }
+}
+
+$("security").onclick=()=>run(async()=>{
+
+    const anonRef=F.doc(
+        anonymousDb,"users",uid,"tests","connexion"
+    );
+
+    const otherRef=F.doc(
+        db,"users","AUTRE_UTILISATEUR_FICTIF",
+        "tests","connexion"
+    );
+
+    await denied(
+        "Lecture sans connexion",
+        ()=>F.getDocFromServer(anonRef)
+    );
+
+    await denied(
+        "Ecriture sans connexion",
+        ()=>F.setDoc(
+            F.doc(anonymousDb,"users",uid,"tests","securite"),
+            {test:true}
+        )
+    );
+
+    await denied(
+        "Lecture autre utilisateur",
+        ()=>F.getDocFromServer(otherRef)
+    );
+
+    await denied(
+        "Ecriture autre utilisateur",
+        ()=>F.setDoc(otherRef,{test:true})
+    );
+
+    log("Vérifications terminées.");
+});
+
+$("remove").onclick=()=>run(async()=>{
+
+    if(!confirm("Supprimer uniquement la donnée fictive ?"))
+        return;
+
+    await F.deleteDoc(ref);
+
+    const snap=await F.getDocFromServer(ref);
+
+    if(snap.exists())
+        throw Error("Suppression non confirmée.");
+
+    log("✅ Donnée fictive supprimée.","success");
+});
+
+U.onAuthStateChanged(auth,refresh);
+
+refresh();
+
+log("✅ Firebase initialisé.","success");
+
+}catch(e){
+
+    $("status").textContent=
+        "🔴 Impossible d'initialiser Firebase.";
+
+    log("Erreur de démarrage : "+(e.code||e.message),"error");
+
+}
+
+}
+
+initialize();
+
+</script>
+</body>
+</html>
