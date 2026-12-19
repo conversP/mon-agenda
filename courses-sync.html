@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon Agenda V300 - Courses SYNC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f9;color:#243448;font:18px Arial,sans-serif}
+header{background:#2465b5;color:white;padding:16px;text-align:center}
+main{max-width:850px;margin:auto;padding:12px}
+.card{background:white;padding:14px;margin:10px 0;border:1px solid #b8c7da;border-radius:10px}
+input,button{font:inherit;padding:10px;border:1px solid #b8c7da;border-radius:8px}
+input:not([type=checkbox]){width:100%;margin:5px 0 10px}
+button{cursor:pointer;min-height:48px;background:#2465b5;color:white}
+button:disabled{opacity:.45;cursor:default}
+.green{background:#087e48}
+.orange{background:#be5908}
+.red{background:#b42318}
+.wide{width:100%;margin:5px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.product{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ddd}
+.product div{flex:1;min-width:0;overflow-wrap:anywhere}
+.product input{width:32px;height:32px;accent-color:#087e48}
+small{display:block;color:#526477}
+label{display:block;margin:8px 0}
+#status{padding:12px;background:#fff3cd;border-radius:8px;overflow-wrap:anywhere}
+footer{text-align:center;padding:20px;font-size:15px}
+</style>
+</head>
+<body>
+<header>
+<h2>Mon Agenda V300</h2>
+Courses et synchronisation
+</header>
+<main>
+<div class="card">
+<h3>Connexion personnelle</h3>
+<form id="loginForm">
+<label for="email">Adresse e-mail Firebase</label>
+<input id="email" type="email" required autocomplete="username">
+<label for="password">Mot de passe Firebase</label>
+<input id="password" type="password" required autocomplete="current-password">
+<button id="login" class="wide green" disabled>Se connecter</button>
+</form>
+<button id="logout" class="wide red" disabled>Se déconnecter</button>
+<p id="status" role="status">Initialisation...</p>
+<label><input id="auto" type="checkbox" checked> Synchronisation automatique</label>
+<button id="sync" class="wide" disabled>Synchroniser maintenant</button>
+</div>
+
+<div class="card">
+<h3>Ajouter un produit</h3>
+<form id="shopForm">
+<label for="name">Produit</label>
+<input id="name" required maxlength="150">
+<label for="quantity">Quantité facultative</label>
+<input id="quantity" maxlength="50">
+<button class="wide orange">+ Ajouter aux courses</button>
+</form>
+</div>
+
+<div class="card">
+<h3>🛒 À acheter</h3>
+<div id="buy"></div>
+</div>
+<div class="card">
+<h3>📦 Ma réserve</h3>
+<div id="reserve"></div>
+</div>
+</main>
+<footer>
+<strong>Philippe CONVERS &amp; Microsoft Copilot</strong>
+<p>Conception et développement collaboratif</p>
+<p>Prototype V300 SYNC</p>
+</footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const KEY="mon_agenda_courses_sync_test";
+const UID="ZfBDVj1LDXdajdVlRzdXKWGAjhx1";
+let state={items:[],base:[],revision:0};
+let auth,db,F,U,ref,busy=false,ready=false;
+let timer;
+
+function status(t){
+ $("status").textContent=t;
+}
+
+function clone(v){
+ return JSON.parse(JSON.stringify(v));
+}
+
+function equal(a,b){
+ return JSON.stringify(a)===JSON.stringify(b);
+}
+
+function dirty(){
+ return !equal(state.items,state.base);
+}
+
+function persist(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(state));
+  return true;
+ }catch(e){
+  status("Stockage local indisponible. Modification non enregistrée.");
+  return false;
+ }
+}
+
+try{
+ const raw=localStorage.getItem(KEY);
+ if(raw){
+  const x=JSON.parse(raw);
+  if(Array.isArray(x.items)&&Array.isArray(x.base)&&
+     Number.isInteger(x.revision))state=x;
+ }
+}catch(e){
+ status("Erreur de lecture du stockage local.");
+}
+
+function norm(s){
+ return s.normalize("NFD")
+ .replace(/[\u0300-\u036f]/g,"")
+ .trim().toLowerCase();
+}
+
+function connected(){
+ return ready&&auth.currentUser?.uid===UID;
+}
+
+function refresh(){
+ $("login").disabled=!ready||!!auth.currentUser||busy;
+ $("logout").disabled=!ready||!auth.currentUser||busy;
+ $("sync").disabled=!connected()||busy;
+}
+
+function changed(){
+ if(!persist())return;
+ render();
+ status("Modification enregistrée localement.");
+ clearTimeout(timer);
+ if($("auto").checked&&connected()){
+  timer=setTimeout(synchronize,800);
+ }
+}
+
+function action(text,cls,fn){
+ const b=document.createElement("button");
+ b.type="button";
+ b.textContent=text;
+ b.className=cls;
+ b.onclick=fn;
+ return b;
+}
+
+function render(){
+ $("buy").replaceChildren();
+ $("reserve").replaceChildren();
+ const list=[...state.items].sort((a,b)=>
+ a.name.localeCompare(b.name,"fr"));
+
+ for(const c of list){
+  const row=document.createElement("div");
+  row.className="product";
+  const text=document.createElement("div");
+  const title=document.createElement("strong");
+  title.textContent=c.name;
+  const q=document.createElement("small");
+  q.textContent=c.quantity;
+  text.append(title,q);
+
+  if(c.active){
+   const check=document.createElement("input");
+   check.type="checkbox";
+   check.setAttribute("aria-label","Acheté : "+c.name);
+   check.onchange=()=>{
+    c.active=false;
+    changed();
+   };
+   row.append(check);
+  }else{
+   row.append(action("+","green",()=>{
+    c.active=true;
+    changed();
+   }));
+  }
+
+  row.append(text);
+  row.append(action("Modifier","",()=>{
+   const n=prompt("Nom du produit",c.name);
+   if(n===null||!n.trim())return;
+   if(state.items.some(x=>x.id!==c.id&&
+      norm(x.name)===norm(n))){
+    alert("Ce produit existe déjà.");
+    return;
+   }
+   const v=prompt("Quantité",c.quantity);
+   if(v===null)return;
+   c.name=n.trim().slice(0,150);
+   c.quantity=v.trim().slice(0,50);
+   changed();
+  }));
+
+  row.append(action("×","red",()=>{
+   if(!confirm("Supprimer "+c.name+" ?"))return;
+   state.items=state.items.filter(x=>x.id!==c.id);
+   changed();
+  }));
+
+  $(c.active?"buy":"reserve").append(row);
+ }
+
+ if(!$("buy").children.length)
+  $("buy").textContent="Aucun produit à acheter.";
+
+ if(!$("reserve").children.length)
+  $("reserve").textContent="Aucun produit en réserve.";
+}
+
+$("shopForm").onsubmit=e=>{
+ e.preventDefault();
+ const name=$("name").value.trim();
+ const quantity=$("quantity").value.trim();
+ if(!name)return;
+ const old=state.items.find(x=>norm(x.name)===norm(name));
+ if(old){
+  old.active=true;
+  if(quantity)old.quantity=quantity;
+ }else{
+  state.items.push({
+   id:crypto.randomUUID(),
+   name,quantity,active:true
+  });
+ }
+ e.currentTarget.reset();
+ changed();
+};
+
+function merge(base,local,remote){
+ const ids=new Set([
+  ...base.map(x=>x.id),
+  ...local.map(x=>x.id),
+  ...remote.map(x=>x.id)
+ ]);
+ const output=[];
+ for(const id of ids){
+  const b=base.find(x=>x.id===id)||null;
+  const l=local.find(x=>x.id===id)||null;
+  const r=remote.find(x=>x.id===id)||null;
+  let result;
+
+  if(equal(l,r))result=l;
+  else if(equal(l,b))result=r;
+  else if(equal(r,b))result=l;
+  else if(b&&l&&r){
+   result={id};
+   for(const k of ["name","quantity","active"]){
+    if(equal(l[k],r[k]))result[k]=l[k];
+    else if(equal(l[k],b[k]))result[k]=r[k];
+    else if(equal(r[k],b[k]))result[k]=l[k];
+    else throw Error("Conflit sur "+l.name+" : "+k);
+   }
+  }else{
+   throw Error("Conflit : modification et suppression simultanées.");
+  }
+  if(result)output.push(result);
+ }
+ const names=new Set();
+ for(const c of output){
+  const n=norm(c.name);
+  if(names.has(n))throw Error("Doublon à résoudre : "+c.name);
+  names.add(n);
+ }
+ return output;
+}
+
+async function synchronize(){
+ if(!connected()||busy)return;
+ if(!navigator.onLine){
+  status("🟠 Hors connexion. Données conservées localement.");
+  return;
+ }
+ busy=true;
+ refresh();
+ status("🔵 Synchronisation en cours...");
+
+ const local=clone(state.items);
+ const base=clone(state.base);
+
+ try{
+  const result=await F.runTransaction(db,async tx=>{
+   const snap=await tx.get(ref);
+   const remote=snap.exists()?snap.data():{items:[],revision:0};
+   if(!Array.isArray(remote.items))
+    throw Error("Données distantes invalides.");
+
+   const items=merge(base,local,remote.items);
+   let revision=Number(remote.revision)||0;
+
+   if(!equal(items,remote.items)){
+    revision++;
+    tx.set(ref,{items,revision,updated:F.serverTimestamp()});
+   }
+   return {items,revision};
+  });
+
+  const current=clone(state.items);
+  state.items=merge(local,current,result.items);
+  state.base=clone(result.items);
+  state.revision=result.revision;
+  if(!persist())return;
+  render();
+
+  status(dirty()?
+   "🟠 Modifications en attente.":
+   "🟢 Synchronisé à "+new Date().toLocaleTimeString("fr-FR"));
+
+ }catch(e){
+  status("🔴 "+(e.message||e.code)+
+  " Données locales conservées.");
+ }finally{
+  busy=false;
+  refresh();
+ }
+}
+
+$("sync").onclick=synchronize;
+
+$("loginForm").onsubmit=async e=>{
+ e.preventDefault();
+ if(!ready||busy)return;
+ busy=true;
+ refresh();
+ try{
+  const result=await U.signInWithEmailAndPassword(
+   auth,$("email").value.trim(),$("password").value
+  );
+  if(result.user.uid!==UID){
+   await U.signOut(auth);
+   throw Error("Compte non autorisé.");
+  }
+  status("🟢 Compte personnel connecté.");
+ }catch(e){
+  status("Erreur de connexion : "+(e.code||e.message));
+ }finally{
+  $("password").value="";
+  busy=false;
+  refresh();
+ }
+ if(connected())synchronize();
+};
+
+$("logout").onclick=async()=>{
+ if(busy)return;
+ await U.signOut(auth);
+ refresh();
+ status("Compte déconnecté.");
+};
+
+window.addEventListener("online",()=>{
+ if($("auto").checked)synchronize();
+});
+
+window.addEventListener("offline",()=>{
+ status("🟠 Hors connexion.");
+});
+
+setInterval(()=>{
+ if($("auto").checked&&connected()&&
+    document.visibilityState==="visible"){
+  synchronize();
+ }
+},15000);
+
+async function initialize(){
+ render();
+ try{
+  const url="https://www.gstatic.com/firebasejs/13.5.1/";
+  const A=await import(url+"firebase-app.js");
+  U=await import(url+"firebase-auth.js");
+  F=await import(url+"firebase-firestore.js");
+
+  const app=A.initializeApp({
+   apiKey:"AIzaSyAmnhl2NdoSIZl9mLpcB6c9ikENe8-viyM",
+   authDomain:"mon-agenda-sync-57df1.firebaseapp.com",
+   projectId:"mon-agenda-sync-57df1",
+   storageBucket:"mon-agenda-sync-57df1.firebasestorage.app",
+   messagingSenderId:"491172254538",
+   appId:"1:491172254538:web:ea3f7b789d5e5f210de7b3"
+  });
+
+  auth=U.getAuth(app);
+  await U.setPersistence(auth,U.browserLocalPersistence);
+  await auth.authStateReady();
+  db=F.getFirestore(app);
+  ref=F.doc(db,"users",UID,"sync-tests","courses");
+
+  ready=true;
+
+  U.onAuthStateChanged(auth,()=>{
+   refresh();
+   status(connected()?
+    "🟢 Compte connecté.":
+    "Firebase prêt. Connectez-vous.");
+  });
+
+  refresh();
+
+  if(connected()&&$("auto").checked)synchronize();
+
+ }catch(e){
+  status("Firebase indisponible : "+(e.code||e.message));
+ }
+}
+
+initialize();
+</script>
+</body>
+</html>
