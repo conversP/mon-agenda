@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2465b5">
+<title>Mon Agenda V200 MOBILE</title>
+<style>
+:root{
+--blue:#2465b5;
+--green:#087e48;
+--purple:#7952b3;
+--orange:#be5908;
+--bg:#edf2f9;
+--text:#192638;
+--border:#b8c7da;
+--size:20px;
+--title:24px;
+--button:60px;
+--day:22px;
+--check:32px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+margin:0;
+font:var(--size)/1.35 Arial,sans-serif;
+background:var(--bg);
+color:var(--text);
+}
+header{
+background:var(--blue);
+color:white;
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:8px;
+padding:10px;
+}
+header strong{font-size:var(--title)}
+button,input,select,textarea{font:inherit}
+button{
+min-height:48px;
+padding:8px;
+border:1px solid var(--border);
+border-radius:9px;
+background:white;
+color:var(--text);
+cursor:pointer;
+}
+button:focus-visible,input:focus-visible,
+select:focus-visible,textarea:focus-visible{
+outline:3px solid #76aef2;
+}
+header button{
+background:transparent;
+color:white;
+border-color:white;
+font-size:16px;
+}
+nav{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:6px;
+padding:7px;
+}
+nav button{
+min-height:var(--button);
+color:white;
+font-weight:bold;
+}
+.blue{background:var(--blue);color:white}
+.green{background:var(--green);color:white}
+.purple{background:var(--purple);color:white}
+.orange{background:var(--orange);color:white}
+.danger{background:#fff0f0;color:#b42318}
+nav button.active{
+box-shadow:inset 0 0 0 3px #ffffffaa;
+}
+main{
+max-width:650px;
+margin:auto;
+padding:7px;
+}
+.top{
+position:sticky;
+top:0;
+z-index:20;
+background:var(--bg);
+}
+h2{font-size:var(--title);margin:10px 0}
+h3{font-size:var(--size);margin:10px 0}
+.wide{
+width:100%;
+min-height:var(--button);
+font-weight:bold;
+margin:4px 0 8px;
+}
+.card{
+background:white;
+border:1px solid var(--border);
+border-radius:9px;
+padding:10px;
+margin:7px 0;
+overflow-wrap:anywhere;
+}
+.row{
+display:flex;
+align-items:center;
+gap:8px;
+flex-wrap:wrap;
+}
+.row strong{flex:1;min-width:0}
+.grid2{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:8px;
+}
+label{
+display:block;
+font-weight:600;
+margin:9px 0 4px;
+min-width:0;
+}
+input,select,textarea{
+display:block;
+width:100%;
+min-width:0;
+min-height:48px;
+padding:9px;
+margin:4px 0;
+border:1px solid var(--border);
+border-radius:8px;
+background:white;
+color:var(--text);
+}
+textarea{min-height:220px;resize:vertical}
+small,.muted{font-size:.8em;color:#526477}
+.calendar{
+display:grid;
+grid-template-columns:repeat(7,minmax(0,1fr));
+gap:3px;
+}
+.weekday{
+text-align:center;
+font-size:12px;
+font-weight:bold;
+padding:4px 0;
+}
+.day{
+font-size:var(--day);
+font-weight:bold;
+padding:3px 0;
+min-width:0;
+height:49px;
+position:relative;
+}
+.day.today{border:2px solid var(--blue)}
+.day.selected{background:#d6e8ff;border-color:var(--blue)}
+.day.other{opacity:.4}
+.dot{
+display:block;
+height:7px;
+width:7px;
+border-radius:50%;
+background:var(--blue);
+margin:2px auto 0;
+}
+.month{
+display:grid;
+grid-template-columns:45px 1fr 45px;
+align-items:center;
+gap:5px;
+margin:8px 0;
+text-align:center;
+}
+.month strong{font-size:var(--size)}
+.views{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:4px;
+}
+.views button{font-size:.85em}
+.views .chosen{background:var(--blue);color:white}
+.event{
+width:100%;
+text-align:left;
+border-left:6px solid var(--blue);
+margin:5px 0;
+}
+.event small{display:block}
+.listitem{
+display:flex;
+align-items:center;
+gap:10px;
+width:100%;
+text-align:left;
+margin:5px 0;
+padding:10px;
+min-height:66px;
+}
+.listitem strong{flex:1}
+.avatar{
+background:#d2eee2;
+color:#087649;
+border-radius:50%;
+width:44px;height:44px;
+display:inline-flex;
+justify-content:center;
+align-items:center;
+font-weight:bold;
+flex-shrink:0;
+object-fit:cover;
+}
+.avatar.large{width:90px;height:90px;font-size:30px}
+.letter{
+background:#dae9df;
+color:#087649;
+padding:5px 10px;
+font-weight:bold;
+}
+.editorBar{
+position:sticky;
+top:0;
+z-index:40;
+background:var(--bg);
+padding:5px 0;
+}
+.editorBar h2{margin:5px 0 8px}
+.editorBar button{min-height:var(--button)}
+.noteText{
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+line-height:1.6;
+padding:12px;
+background:#faf7ff;
+border-radius:8px;
+}
+.contactAction{
+display:flex;
+align-items:center;
+justify-content:center;
+text-align:center;
+min-height:var(--button);
+background:#e1f3e9;
+color:#08663d;
+border-radius:8px;
+text-decoration:none;
+font-weight:bold;
+}
+.shopTabs{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:4px;
+margin-bottom:8px;
+}
+.shopTabs button{font-weight:bold}
+.shopTabs .active{background:var(--orange);color:white}
+.shopRow{
+display:flex;
+align-items:center;
+gap:9px;
+padding:10px 5px;
+border-bottom:1px solid var(--border);
+min-height:65px;
+}
+.shopRow input[type=checkbox]{
+width:var(--check);
+height:var(--check);
+min-height:0;
+margin:0;
+flex-shrink:0;
+accent-color:var(--green);
+}
+.shopName{flex:1;min-width:0;overflow-wrap:anywhere}
+.shopName small{display:block}
+.shopRow button{min-width:44px}
+.returnProduct{
+background:var(--green);
+color:white;
+font-size:27px;
+font-weight:bold;
+}
+#status{
+padding:10px;
+border-radius:8px;
+background:#dff4e7;
+color:#166534;
+margin:6px 0;
+font-size:.85em;
+}
+.warning{
+background:#fff3cd;
+padding:12px;
+border-radius:8px;
+color:#704c00;
+}
+.error{color:#b42318}
+img{max-width:100%}
+.reminder{
+border:2px solid var(--orange);
+background:#fff4df;
+padding:12px;
+border-radius:8px;
+margin:8px 0;
+}
+</style>
+
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+</head>
+
+<body>
+
+<div class="top" id="navigation">
+<header>
+<strong>Mon Agenda</strong>
+<button onclick="showTab('settings')">⚙ Réglages</button>
+</header>
+<nav>
+<button class="blue" data-tab="agenda" onclick="showTab('agenda')">📅 Agenda</button>
+<button class="green" data-tab="contacts" onclick="showTab('contacts')">👥 Contacts</button>
+<button class="purple" data-tab="notes" onclick="showTab('notes')">📝 Notes</button>
+<button class="orange" data-tab="courses" onclick="showTab('courses')">🛒 Courses</button>
+</nav>
+</div>
+
+<main>
+<div id="status" role="status" hidden></div>
+<div id="reminderArea"></div>
+
+<!-- AGENDA -->
+
+<section id="agenda">
+<button class="wide green" onclick="openEvent()">＋ Créer un événement</button>
+
+<div class="views">
+<button data-view="month" onclick="setView('month')">Mois</button>
+<button data-view="week" onclick="setView('week')">Semaine</button>
+<button data-view="day" onclick="setView('day')">Jour</button>
+</div>
+
+<div class="month">
+<button onclick="move(-1)">❮</button>
+<strong id="monthTitle"></strong>
+<button onclick="move(1)">❯</button>
+</div>
+
+<button class="wide" onclick="today()">Aujourd'hui</button>
+
+<div id="calendar" class="calendar"></div>
+
+<h3 id="dayTitle"></h3>
+<div id="eventList"></div>
+</section>
+
+<!-- FORMULAIRE EVENEMENT -->
+
+<section id="eventEditor" hidden>
+<form id="eventForm">
+<div class="editorBar">
+<h2>📅 <span id="eventHeading">Créer un événement</span></h2>
+<div class="grid2">
+<button class="green" type="submit">✓ Enregistrer</button>
+<button type="button" onclick="showTab('agenda')">Annuler</button>
+</div>
+</div>
+
+<label>Titre<input name="title" required></label>
+
+<div class="grid2">
+<label>Date de début<input name="date" type="date" required></label>
+<label>Date de fin<input name="end" type="date"></label>
+<label>Heure de début<input name="time" type="time"></label>
+<label>Heure de fin<input name="endtime" type="time"></label>
+</div>
+
+<label>Catégorie<select name="cat" class="categories"></select></label>
+
+<label>Type<select name="type">
+<option>Rendez-vous</option>
+<option>Tâche</option>
+<option>Anniversaire</option>
+<option>Vacances</option>
+</select></label>
+
+<label>Répétition<select name="repeat">
+<option value="none">Aucune</option>
+<option value="day">Tous les jours</option>
+<option value="week">Toutes les semaines</option>
+<option value="month">Tous les mois</option>
+<option value="year">Tous les ans</option>
+</select></label>
+
+<label>Rappel<select id="reminderChoice" onchange="customReminder()">
+<option value="-1">Aucun rappel</option>
+<option value="0">À l'heure du rendez-vous</option>
+<option value="5">5 minutes avant</option>
+<option value="10">10 minutes avant</option>
+<option value="15">15 minutes avant</option>
+<option value="30">30 minutes avant</option>
+<option value="60">1 heure avant</option>
+<option value="120">2 heures avant</option>
+<option value="1440">1 jour avant</option>
+<option value="custom">Personnalisé</option>
+</select></label>
+
+<label id="customReminderBox" hidden>Délai en minutes
+<input id="reminderMinutes" type="number" min="0" max="43200" value="15">
+</label>
+
+<label>Informations complémentaires
+<textarea name="description"></textarea>
+</label>
+
+<p class="error" id="eventError"></p>
+
+<button class="wide danger" id="deleteEvent" type="button"
+onclick="deleteRecord('events',editEvent)">🗑 Supprimer le rendez-vous</button>
+</form>
+</section>
+
+<!-- CONTACTS -->
+
+<section id="contacts" hidden>
+<button class="wide green" onclick="openContact()">＋ Nouveau contact</button>
+<input type="search" id="contactSearch" placeholder="Rechercher un contact" oninput="renderContacts()">
+<p id="contactCount"></p>
+<div id="contactList"></div>
+</section>
+
+<section id="contactDetail" hidden></section>
+
+<section id="contactEditor" hidden>
+<form id="contactForm">
+<div class="editorBar">
+<h2>👥 Fiche contact</h2>
+<div class="grid2">
+<button class="green" type="submit">✓ Enregistrer</button>
+<button type="button" onclick="showTab('contacts')">Annuler</button>
+</div>
+</div>
+<label>Nom et prénom<input name="name" required></label>
+<label>Téléphone<input name="phone" type="tel"></label>
+<label>E-mail<input name="mail" type="email"></label>
+<label>Adresse postale<input name="address"></label>
+<label>Date de naissance<input name="birth" type="date"></label>
+<label>Catégorie<select name="cat" class="categories"></select></label>
+<label>Photo facultative<input id="photoInput" type="file" accept="image/*"></label>
+<div id="photoPreview"></div>
+<button type="button" onclick="clearPhoto()">Retirer la photo</button>
+<p id="contactError" class="error"></p>
+<div id="duplicateBox" class="warning" hidden></div>
+<button class="wide danger" type="button" id="deleteContact"
+onclick="deleteRecord('contacts',editContact)">Supprimer le contact</button>
+</form>
+</section>
+
+<!-- NOTES -->
+
+<section id="notes" hidden>
+<button class="wide purple" onclick="openNote()">＋ Créer une note</button>
+<input id="noteSearch" type="search" placeholder="Rechercher une note" oninput="renderNotes()">
+<label>Date de création<input id="noteDate" type="date" onchange="renderNotes()"></label>
+<button onclick="clearNoteFilters()">Effacer les filtres</button>
+<p id="noteCount"></p>
+<div id="noteList"></div>
+</section>
+
+<section id="noteDetail" hidden></section>
+
+<section id="noteEditor" hidden>
+<form id="noteForm">
+<div class="editorBar">
+<h2>📝 Ma note</h2>
+<div class="grid2">
+<button class="green" type="submit">✓ Enregistrer</button>
+<button type="button" onclick="showTab('notes')">Annuler</button>
+</div>
+</div>
+
+<p id="noteCreated" class="muted"></p>
+<label>Titre<input name="title"></label>
+<label>Sujet<input name="subject"></label>
+<label>Catégorie<select name="cat" class="categories"></select></label>
+<label>Ma note<textarea name="text"></textarea></label>
+<p class="muted">Dictée via le microphone du clavier Android.</p>
+<p id="noteError" class="error"></p>
+<button class="wide danger" id="deleteNote" type="button"
+onclick="deleteRecord('notes',editNote)">Supprimer la note</button>
+</form>
+</section>
+
+<!-- COURSES -->
+
+<section id="courses" hidden>
+
+<div class="shopTabs">
+<button id="buyTab" onclick="showShop(true)">À acheter</button>
+<button id="reserveTab" onclick="showShop(false)">Ma réserve</button>
+</div>
+
+<div id="buyPage">
+<form id="shopForm">
+<label>Produit<input name="name" required placeholder="Nom du produit"></label>
+<label>Quantité facultative<input name="quantity" placeholder="Exemple : 1 kg"></label>
+<button class="wide orange" type="submit">＋ Ajouter</button>
+</form>
+<h3 id="buyCount"></h3>
+<div id="buyList"></div>
+</div>
+
+<div id="reservePage" hidden>
+<input type="search" id="shopSearch" placeholder="Rechercher dans la réserve" oninput="renderShop()">
+<h3 id="reserveCount"></h3>
+<div id="reserveList"></div>
+</div>
+</section>
+
+<section id="shopEditor" hidden>
+<form id="shopEditForm">
+<div class="editorBar">
+<h2>🛒 Modifier le produit</h2>
+<div class="grid2">
+<button class="green" type="submit">✓ Enregistrer</button>
+<button type="button" onclick="showTab('courses')">Annuler</button>
+</div>
+</div>
+<label>Produit<input name="name" required></label>
+<label>Quantité<input name="quantity"></label>
+<p class="error" id="shopError"></p>
+<button class="wide danger" type="button"
+onclick="deleteRecord('courses',editShop)">Supprimer le produit</button>
+</form>
+</section>
+
+<!-- REGLAGES -->
+
+<section id="settings" hidden>
+<button class="wide blue" onclick="showTab('agenda')">← Retour à l'agenda</button>
+<h2>⚙ Réglages</h2>
+
+<div class="card">
+<h3>Affichage</h3>
+<label>Taille<select id="sizeSetting" onchange="saveSettings()">
+<option value="normal">Normal</option>
+<option value="large">Grand</option>
+<option value="xl">Très grand</option>
+</select></label>
+</div>
+
+<div class="card">
+<h3>🔔 Rappels</h3>
+<label>Délai par défaut en minutes
+<input id="defaultReminder" type="number" min="-1" max="43200" onchange="saveSettings()">
+</label>
+<label>Mode de sonnerie<select id="ringMode" onchange="saveSettings()">
+<option value="once">Une seule fois</option>
+<option value="repeat">Jusqu'à acquittement</option>
+</select></label>
+<label>Intervalle<select id="ringInterval" onchange="saveSettings()">
+<option value="1">1 minute</option>
+<option value="2">2 minutes</option>
+<option value="5">5 minutes</option>
+</select></label>
+<label>Signal sonore<select id="soundSetting" onchange="saveSettings()">
+<option value="yes">Activé</option>
+<option value="no">Désactivé</option>
+</select></label>
+<label>Vibration<select id="vibrationSetting" onchange="saveSettings()">
+<option value="yes">Activée</option>
+<option value="no">Désactivée</option>
+</select></label>
+<label>Alertes visuelles<select id="visualSetting" onchange="saveSettings()">
+<option value="yes">Activées</option>
+<option value="no">Désactivées</option>
+</select></label>
+<button class="wide" onclick="testSound()">🔔 Tester le rappel</button>
+<p class="muted">Dans cette version HTML, les rappels nécessitent que la page reste active.</p>
+</div>
+
+<div class="card">
+<h3>💾 Sauvegardes</h3>
+<button class="wide green" onclick="backup()">Sauvegarder mes données</button>
+<button class="wide" onclick="$('restore').click()">Restaurer une sauvegarde</button>
+<input id="restore" type="file" accept=".json" hidden>
+<p class="muted">Sauvegarde compatible avec les données de la V116 PC.</p>
+</div>
+<div class="card">
+<h3>Synchronisation</h3>
+<p>Stockage local actif si autorisé par le navigateur.</p>
+<p>Synchronisation automatique non encore installée.</p>
+<p>Version V200 MOBILE</p>
+</div>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+const STORAGE="mon_agenda_v200_mobile";
+const colors={
+Personnel:"#2465b5",
+Professionnel:"#e58a30",
+Famille:"#159b62"
+};
+
+const defaults={
+size:"large",reminder:15,
+ringMode:"once",ringInterval:2,
+sound:true,vibration:true,visual:true,
+mail:"default"
+};
+
+let data={
+events:[],contacts:[],notes:[],courses:[],
+settings:{...defaults}
+};
+
+let selected=iso(new Date());
+let cursor=new Date();
+let view="month",activeTab="agenda";
+let editEvent=-1,editContact=-1,editNote=-1,editShop=-1;
+let shopActive=true;
+let photo="",photoToken=0,photoLoading=false;
+let pendingContact=null,duplicateIndex=-1;
+let audio=null,statusTimer;
+
+function iso(d){
+return [d.getFullYear(),
+String(d.getMonth()+1).padStart(2,"0"),
+String(d.getDate()).padStart(2,"0")].join("-");
+}
+function asDate(s){return new Date(s+"T12:00:00")}
+function uid(){
+return globalThis.crypto?.randomUUID?.()||
+Date.now()+"-"+Math.random();
+}
+function esc(s){
+return String(s??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
+}
+function norm(s){
+return String(s??"").normalize("NFD")
+.replace(/[\u0300-\u036f]/g,"")
+.trim().replace(/\s+/g," ").toLowerCase();
+}
+function safeImage(s){
+return typeof s==="string"&&
+/^data:image\/(png|jpeg|webp);base64,/.test(s)?s:"";
+}
+function category(s){
+return Object.hasOwn(colors,s)?s:"Personnel";
+}
+function normalizeData(x){
+if(!x||!Array.isArray(x.events||x.agenda)||
+!Array.isArray(x.contacts)||!Array.isArray(x.notes))
+throw Error("Sauvegarde invalide");
+return {
+events:(x.events||x.agenda).map(e=>({
+...e,id:e.id||uid(),
+cat:category(e.cat||e.category),
+repeat:e.repeat||"none",
+rem:Number(e.rem??15)
+})),
+contacts:x.contacts.map(c=>({
+...c,id:c.id||uid(),
+name:c.name||[c.last,c.first].filter(Boolean).join(" "),
+mail:c.mail||c.email||"",
+cat:category(c.cat||c.category)
+})),
+notes:x.notes.map(n=>({
+...n,id:n.id||uid(),
+text:n.text??n.body??"",
+date:n.date||n.created||"",
+cat:category(n.cat||n.category)
+})),
+courses:Array.isArray(x.courses)?
+x.courses.filter(c=>c&&typeof c.name==="string")
+.map(c=>({...c,id:c.id||uid(),
+quantity:String(c.quantity??""),
+active:c.active!==false})):[],
+settings:{...defaults,...(x.settings||{}),
+size:["normal","large","xl"].includes(x.settings?.size)?
+x.settings.size:"large"}
+};
+}
+
+function message(t){
+clearTimeout(statusTimer);
+$("status").textContent=t;
+$("status").hidden=false;
+statusTimer=setTimeout(()=>$("status").hidden=true,6000);
+}
+function save(t){
+try{
+localStorage.setItem(STORAGE,JSON.stringify(data));
+if(t)message(t);
+}catch(e){
+message("Stockage indisponible ou plein. Effectuez une sauvegarde.");
+}
+}
+try{
+let raw=localStorage.getItem(STORAGE);
+if(raw)data=normalizeData(JSON.parse(raw));
+}catch(e){message("Impossible de lire les données locales.")}
+function fill(form,values){
+form.reset();
+for(let [k,v] of Object.entries(values)){
+let el=form.elements.namedItem(k);
+if(el)el.value=v??"";
+}
+}
+function showPage(id){
+document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==id);
+$("navigation").hidden=!["agenda","contacts","notes","courses","settings"].includes(id);
+window.scrollTo(0,0);
+}
+function showTab(tab){
+activeTab=tab;
+photoToken++;photoLoading=false;
+showPage(tab);
+document.querySelectorAll("[data-tab]").forEach(b=>
+b.classList.toggle("active",b.dataset.tab===tab));
+if(tab==="agenda")renderAgenda();
+if(tab==="contacts")renderContacts();
+if(tab==="notes")renderNotes();
+if(tab==="courses")showShop(shopActive);
+if(tab==="settings")loadSettings();
+}
+function button(text,cls,fn){
+let b=document.createElement("button");
+b.type="button";b.textContent=text;b.className=cls||"";
+b.onclick=fn;return b;
+}
+function deleteRecord(type,i){
+let item=data[type][i];if(!item)return;
+let q="Supprimer définitivement "+(item.title||item.name||"cet élément")+" ?";
+if(type==="events"&&(item.repeat!=="none"||(item.end&&item.end>item.date)))
+q+=" Toute la série ou période sera supprimée.";
+if(!confirm(q))return;
+data[type].splice(i,1);
+save("Élément supprimé.");
+showTab(type==="events"?"agenda":type);
+}
+
+// AGENDA
+
+function occurs(e,k){
+if(!e.date||k<e.date)return false;
+if(e.excludedDates?.includes(k))return false;
+if(k<=(e.end||e.date))return true;
+if(e.repeat==="day")return true;
+if(e.repeat==="week")return asDate(k).getDay()===asDate(e.date).getDay();
+if(e.repeat==="month")return k.slice(8)===e.date.slice(8);
+if(e.repeat==="year")return k.slice(5)===e.date.slice(5);
+return false;
+}
+function eventsFor(k){
+let a=data.events.map((e,i)=>({...e,index:i})).filter(e=>occurs(e,k));
+data.contacts.forEach((c,i)=>{
+if(c.birth&&c.birth<=k&&c.birth.slice(5)===k.slice(5))
+a.push({title:"🎂 "+c.name,cat:"Famille",time:"",index:-1,contact:i});
+});
+return a.sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+}
+function setView(v){view=v;renderAgenda()}
+function renderAgenda(){
+let box=$("calendar"),d=new Date(cursor),count=1;
+$("monthTitle").textContent=cursor.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+document.querySelectorAll("[data-view]").forEach(b=>
+b.classList.toggle("chosen",b.dataset.view===view));
+box.replaceChildren();
+box.style.gridTemplateColumns=view==="day"?"1fr":"repeat(7,minmax(0,1fr))";
+if(view!=="day"){
+["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].forEach(t=>{
+let h=document.createElement("div");h.className="weekday";h.textContent=t;box.append(h);
+});
+if(view==="month"){
+d.setDate(1);
+let offset=(d.getDay()+6)%7;
+count=Math.ceil((offset+new Date(d.getFullYear(),d.getMonth()+1,0).getDate())/7)*7;
+d.setDate(1-offset);
+}else{
+d.setDate(d.getDate()-(d.getDay()+6)%7);count=7;
+}
+}else d=asDate(selected);
+
+for(let i=0;i<count;i++){
+let k=iso(d),b=button(String(d.getDate()),"day",()=>{
+selected=k;cursor=asDate(k);renderAgenda();
+});
+if(k===selected)b.classList.add("selected");
+if(k===iso(new Date()))b.classList.add("today");
+if(view==="month"&&d.getMonth()!==cursor.getMonth())b.classList.add("other");
+b.setAttribute("aria-label",d.toLocaleDateString("fr-FR",{dateStyle:"full"}));
+if(eventsFor(k).length){
+let dot=document.createElement("span");dot.className="dot";b.append(dot);
+}
+box.append(b);d.setDate(d.getDate()+1);
+}
+
+$("dayTitle").textContent=asDate(selected).toLocaleDateString("fr-FR",{dateStyle:"full"});
+let list=$("eventList");list.replaceChildren();
+let days=[selected];
+
+if(view==="week"){
+let start=asDate(selected);
+start.setDate(start.getDate()-(start.getDay()+6)%7);
+days=Array.from({length:7},(_,i)=>{
+let x=new Date(start);x.setDate(x.getDate()+i);return iso(x);
+});
+$("dayTitle").textContent="Événements de la semaine";
+}
+for(let k of days){
+let items=eventsFor(k);
+if(view==="week"&&items.length){
+let h=document.createElement("h3");
+h.textContent=asDate(k).toLocaleDateString("fr-FR",{dateStyle:"full"});list.append(h);
+}
+for(let e of items){
+let b=button("","event",()=>{
+if(e.index>=0)openEvent(e.index);
+else showContact(e.contact);
+});
+b.style.borderLeftColor=colors[e.cat]||colors.Personnel;
+b.innerHTML="<strong>"+esc((e.time?e.time+" · ":"")+e.title)+"</strong><small>"+esc(e.cat)+"</small>";
+list.append(b);
+}
+}
+if(!list.children.length)list.textContent="Aucun événement prévu.";
+}
+function move(n){
+if(view==="month"){
+cursor.setDate(1);cursor.setMonth(cursor.getMonth()+n);
+}else cursor.setDate(cursor.getDate()+n*(view==="week"?7:1));
+selected=iso(cursor);renderAgenda();
+}
+function today(){cursor=new Date();selected=iso(cursor);renderAgenda()}
+let touchX=0,touchY=0;
+$("calendar").addEventListener("touchstart",e=>{
+touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY;
+},{passive:true});
+$("calendar").addEventListener("touchend",e=>{
+let dx=e.changedTouches[0].clientX-touchX;
+let dy=e.changedTouches[0].clientY-touchY;
+if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)move(dx<0?1:-1);
+},{passive:true});
+
+function customReminder(){
+$("customReminderBox").hidden=$("reminderChoice").value!=="custom";
+}
+function openEvent(i=-1){
+editEvent=i;
+let e=data.events[i]||{};
+fill($("eventForm"),{
+title:e.title,date:e.date||selected,end:e.end,
+time:e.time,endtime:e.endtime,
+cat:e.cat||"Personnel",type:e.type||"Rendez-vous",
+repeat:e.repeat||"none",description:e.description
+});
+let rem=String(e.rem??data.settings.reminder);
+$("reminderChoice").value=["-1","0","5","10","15","30","60","120","1440"].includes(rem)?rem:"custom";
+$("reminderMinutes").value=Math.max(0,Number(rem)||0);
+customReminder();
+$("deleteEvent").hidden=i<0;
+$("eventHeading").textContent=i<0?"Créer un événement":"Modifier l'événement";
+$("eventError").textContent="";
+showPage("eventEditor");
+}
+$("eventForm").onsubmit=e=>{
+e.preventDefault();
+let o=Object.fromEntries(new FormData(e.currentTarget));
+o.title=o.title.trim();
+if(!o.title)return $("eventError").textContent="Indiquez un titre.";
+if(o.end&&o.end<o.date)return $("eventError").textContent="Date de fin incorrecte.";
+if(o.time&&o.endtime&&(!o.end||o.end===o.date)&&o.endtime<o.time)
+return $("eventError").textContent="Heure de fin antérieure au début.";
+o.rem=Number($("reminderChoice").value==="custom"?$("reminderMinutes").value:$("reminderChoice").value);
+if(!Number.isInteger(o.rem)||o.rem< -1||o.rem>43200)
+return $("eventError").textContent="Rappel incorrect.";
+if(o.type==="Anniversaire"&&o.repeat==="none")o.repeat="year";
+let old=data.events[editEvent]||{};
+o={...old,...o,id:old.id||uid()};
+if(editEvent<0)data.events.push(o);else data.events[editEvent]=o;
+selected=o.date;cursor=asDate(o.date);view="month";
+save("Événement enregistré.");showTab("agenda");
+};
+
+// CONTACTS
+
+function avatar(c,large=false){
+let cls="avatar"+(large?" large":"");
+if(safeImage(c.photo))
+return `<img class="${cls}" src="${esc(c.photo)}" alt="Photo">`;
+return `<span class="${cls}">${esc(String(c.name||"").split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase())}</span>`;
+}
+function renderContacts(){
+let s=norm($("contactSearch").value);
+let list=data.contacts.map((c,i)=>({c,i}))
+.filter(({c})=>norm([c.name,c.phone,c.mail,c.address].join(" ")).includes(s))
+.sort((a,b)=>a.c.name.localeCompare(b.c.name,"fr",{sensitivity:"base"}));
+$("contactCount").textContent=list.length+" / "+data.contacts.length+" contacts";
+let box=$("contactList"),letter="";box.replaceChildren();
+for(let {c,i} of list){
+let l=norm(c.name).slice(0,1).toUpperCase()||"#";
+if(l!==letter){
+letter=l;let h=document.createElement("div");h.className="letter";h.textContent=l;box.append(h);
+}
+let b=button("","listitem",()=>showContact(i));
+b.innerHTML=avatar(c)+"<strong>"+esc(c.name)+"</strong> ›";box.append(b);
+}
+}
+function showContact(i){
+let c=data.contacts[i];if(!c)return;
+let phone=String(c.phone||"").replace(/[^\d+]/g,"");
+$("contactDetail").innerHTML=`
+<div class="editorBar"><button class="wide green" onclick="showTab('contacts')">← Contacts</button></div>
+<div class="card" style="text-align:center">
+${avatar(c,true)}<h2>${esc(c.name)}</h2>
+<p>${esc(c.cat)}</p></div>
+<div class="grid2">
+${phone?`<a class="contactAction" href="tel:${phone}">📞 Appeler</a>
+<a class="contactAction" href="sms:${phone}">SMS</a>`:""}
+${c.mail?`<a class="contactAction" href="mailto:${esc(c.mail)}">✉ E-mail</a>`:""}
+${c.address?`<a class="contactAction" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address)}">📍 Itinéraire</a>`:""}
+</div>
+<div class="card">
+<p><b>Téléphone</b><br>${esc(c.phone)}</p>
+<p><b>E-mail</b><br>${esc(c.mail)}</p>
+<p><b>Adresse</b><br>${esc(c.address)}</p>
+<p><b>Naissance</b><br>${c.birth?esc(asDate(c.birth).toLocaleDateString("fr-FR")):""}</p>
+</div>
+<button class="wide green" onclick="openContact(${i})">Modifier</button>
+<button class="wide danger" onclick="deleteRecord('contacts',${i})">Supprimer</button>`;
+showPage("contactDetail");
+}
+function openContact(i=-1){
+editContact=i;photoToken++;photoLoading=false;pendingContact=null;
+let c=data.contacts[i]||{};
+fill($("contactForm"),{
+name:c.name,phone:c.phone,mail:c.mail,address:c.address,birth:c.birth,cat:c.cat||"Personnel"
+});
+photo=safeImage(c.photo);previewPhoto();
+$("contactError").textContent="";
+$("duplicateBox").hidden=true;
+$("deleteContact").hidden=i<0;
+showPage("contactEditor");
+}
+function previewPhoto(){
+$("photoPreview").innerHTML=photo?`<img class="avatar large" src="${esc(photo)}" alt="Photo">`:"";
+}
+function clearPhoto(){photoToken++;photoLoading=false;photo="";$("photoInput").value="";previewPhoto()}
+$("photoInput").onchange=e=>{
+let f=e.target.files[0];if(!f)return;
+let token=++photoToken;photoLoading=true;
+let r=new FileReader();
+function fail(){
+if(token===photoToken){photoLoading=false;$("contactError").textContent="Photo illisible."}
+}
+r.onerror=fail;
+r.onload=()=>{
+let im=new Image();im.onerror=fail;
+im.onload=()=>{
+if(token!==photoToken)return;
+let c=document.createElement("canvas"),ratio=Math.min(1,400/Math.max(im.width,im.height));
+c.width=Math.max(1,Math.round(im.width*ratio));c.height=Math.max(1,Math.round(im.height*ratio));
+c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+photo=c.toDataURL("image/jpeg",.8);photoLoading=false;previewPhoto();
+};im.src=r.result;
+};r.readAsDataURL(f);
+};
+function phoneKey(p){
+let s=String(p||"").replace(/\D/g,"");
+if(s.startsWith("0033"))return "0"+s.slice(4);
+if(s.startsWith("33")&&s.length===11)return "0"+s.slice(2);
+return s;
+}
+$("contactForm").onsubmit=e=>{
+e.preventDefault();
+if(photoLoading)return $("contactError").textContent="Attendez le chargement de la photo.";
+let c=Object.fromEntries(new FormData(e.currentTarget));c.name=c.name.trim();c.photo=photo;
+if(!c.name)return $("contactError").textContent="Indiquez un nom.";
+let p=phoneKey(c.phone);
+let i=data.contacts.findIndex((x,j)=>j!==editContact&&(
+norm(x.name)===norm(c.name)||
+(p.length>=7&&phoneKey(x.phone)===p)||
+(c.mail&&norm(x.mail)===norm(c.mail))));
+if(i>=0){
+pendingContact=c;duplicateIndex=i;
+$("duplicateBox").hidden=false;
+$("duplicateBox").innerHTML=`
+<b>Contact déjà existant : ${esc(data.contacts[i].name)}</b>
+<button class="wide" type="button" onclick="resolveDuplicate('modify')">Modifier l'existant</button>
+<button class="wide" type="button" onclick="resolveDuplicate('merge')">Fusionner</button>
+<button class="wide" type="button" onclick="resolveDuplicate('replace')">Remplacer</button>
+<button class="wide" type="button" onclick="resolveDuplicate('keep')">Conserver les deux</button>
+<button class="wide" type="button" onclick="$('duplicateBox').hidden=true;pendingContact=null">Annuler</button>`;
+return;
+}
+finishContact(c);
+};
+function finishContact(c){
+let old=data.contacts[editContact]||{};
+c={...old,...c,id:old.id||uid()};
+if(editContact<0)data.contacts.push(c);
+else data.contacts[editContact]=c;
+$("contactSearch").value="";
+save("Contact enregistré.");showTab("contacts");
+}
+function resolveDuplicate(action){
+if(!pendingContact)return;
+let c=pendingContact,old=data.contacts[duplicateIndex],result;
+if(action==="modify"){openContact(duplicateIndex);return}
+if(action==="keep"){finishContact(c);pendingContact=null;return}
+if(action==="replace"){
+if(!confirm("Remplacer entièrement le contact existant ?"))return;
+result={...c,id:old.id};
+}else if(action==="merge"){
+result={...old};
+for(let k of ["name","phone","mail","address","birth","cat","photo"]){
+if(c[k]&&(!old[k]||(old[k]!==c[k]&&confirm("Utiliser la nouvelle valeur pour "+k+" ?"))))
+result[k]=c[k];
+}
+}
+if(!result)return;
+data.contacts[duplicateIndex]=result;
+if(editContact>=0&&editContact!==duplicateIndex)data.contacts.splice(editContact,1);
+pendingContact=null;$("contactSearch").value="";
+save("Contact mis à jour.");showTab("contacts");
+}
+
+// NOTES
+
+function noteTime(n){
+let s=String(n.date||"");
+let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+return m?new Date(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0),+(m[6]||0)).getTime():(Date.parse(s)||0);
+}
+function noteDate(n){
+let t=noteTime(n);return t?iso(new Date(t)):"";
+}
+function noteLabel(n){
+let t=noteTime(n);return t?new Date(t).toLocaleDateString("fr-FR"):n.date||"";
+}
+function clearNoteFilters(){
+$("noteSearch").value="";$("noteDate").value="";renderNotes();
+}
+function renderNotes(){
+let s=norm($("noteSearch").value),date=$("noteDate").value;
+let list=data.notes.map((n,i)=>({n,i}))
+.filter(({n})=>norm([n.title,n.subject,n.text,n.cat].join(" ")).includes(s)&&(!date||noteDate(n)===date))
+.sort((a,b)=>noteTime(b.n)-noteTime(a.n)||b.i-a.i);
+$("noteCount").textContent=list.length+" / "+data.notes.length+" notes";
+let box=$("noteList");box.replaceChildren();
+for(let {n,i} of list){
+let b=button("","listitem",()=>showNote(i));
+b.innerHTML="<strong>📝 "+esc(n.title||"Sans titre")+"<br><small>"+esc(noteLabel(n))+"</small></strong> ›";
+box.append(b);
+}
+if(!list.length)box.textContent="Aucune note à afficher.";
+}
+function showNote(i){
+let n=data.notes[i];if(!n)return;
+$("noteDetail").innerHTML=`
+<div class="editorBar"><button class="wide purple" onclick="showTab('notes')">← Retour aux notes</button></div>
+<div class="card">
+<h2>${esc(n.title)}</h2>
+<p class="muted">Créée le ${esc(noteLabel(n))}</p>
+<p><b>Sujet :</b> ${esc(n.subject)}</p>
+<p><b>Catégorie :</b> ${esc(n.cat)}</p>
+<div class="noteText">${esc(n.text)}</div>
+${safeImage(n.sketch)?`<h3>Croquis provenant du PC</h3><img src="${esc(n.sketch)}">`:""}
+</div>
+<button class="wide purple" onclick="openNote(${i})">Modifier</button>
+<button class="wide danger" onclick="deleteRecord('notes',${i})">Supprimer</button>`;
+showPage("noteDetail");
+}
+function openNote(i=-1){
+editNote=i;let n=data.notes[i]||{};
+fill($("noteForm"),{title:n.title,subject:n.subject,text:n.text,cat:n.cat||"Personnel"});
+$("noteCreated").textContent="Créée le "+(n.date?noteLabel(n):new Date().toLocaleDateString("fr-FR"));
+$("noteError").textContent="";$("deleteNote").hidden=i<0;
+showPage("noteEditor");
+}
+$("noteForm").onsubmit=e=>{
+e.preventDefault();let n=Object.fromEntries(new FormData(e.currentTarget));
+if(!n.title.trim()&&!n.subject.trim()&&!n.text.trim())
+return $("noteError").textContent="Saisissez une note.";
+let old=data.notes[editNote]||{};
+n={...old,...n,id:old.id||uid(),title:n.title.trim()||n.subject.trim()||"Sans titre",
+date:old.date||new Date().toISOString(),modified:new Date().toISOString()};
+if(editNote<0)data.notes.push(n);else data.notes[editNote]=n;
+save("Note enregistrée.");clearNoteFilters();showTab("notes");
+};
+
+// COURSES
+
+function showShop(active){
+shopActive=active;
+$("buyPage").hidden=!active;$("reservePage").hidden=active;
+$("buyTab").classList.toggle("active",active);
+$("reserveTab").classList.toggle("active",!active);
+renderShop();
+}
+$("shopForm").onsubmit=e=>{
+e.preventDefault();
+let f=e.currentTarget,n=Object.fromEntries(new FormData(f));
+n.name=n.name.trim();n.quantity=n.quantity.trim();
+if(!n.name)return;
+let old=data.courses.find(c=>norm(c.name)===norm(n.name));
+if(old){old.active=true;if(n.quantity)old.quantity=n.quantity}
+else data.courses.push({...n,id:uid(),active:true});
+f.reset();save(n.name+" ajouté.");renderShop();
+};
+function renderShop(){
+let a=$("buyList"),b=$("reserveList");a.replaceChildren();b.replaceChildren();
+let sorted=[...data.courses].sort((a,b)=>a.name.localeCompare(b.name,"fr",{sensitivity:"base"}));
+$("buyCount").textContent=sorted.filter(c=>c.active).length+" produits à acheter";
+$("reserveCount").textContent=sorted.filter(c=>!c.active).length+" produits en réserve";
+let search=norm($("shopSearch").value);
+for(let c of sorted){
+if(!c.active&&!norm(c.name+" "+c.quantity).includes(search))continue;
+let row=document.createElement("div");row.className="shopRow";
+let text=document.createElement("div");text.className="shopName";
+text.innerHTML="<strong>"+esc(c.name)+"</strong><small>"+esc(c.quantity)+"</small>";
+let i=data.courses.findIndex(x=>x.id===c.id);
+text.onclick=()=>openShop(i);
+if(c.active){
+let check=document.createElement("input");
+check.type="checkbox";check.setAttribute("aria-label","Acheté : "+c.name);
+check.onchange=()=>{
+if(check.checked){c.active=false;save(c.name+" mis en réserve.");renderShop()}
+};
+row.append(check,text);
+}else{
+row.append(button("+","returnProduct",()=>{
+c.active=true;save(c.name+" ajouté aux courses.");renderShop();
+}),text);
+}
+row.append(button("✎","",()=>openShop(i)));
+(c.active?a:b).append(row);
+}
+if(!a.children.length)a.textContent="Aucun produit à acheter.";
+if(!b.children.length)b.textContent="Aucun produit à afficher.";
+}
+function openShop(i){
+editShop=i;let c=data.courses[i];if(!c)return;
+fill($("shopEditForm"),c);$("shopError").textContent="";showPage("shopEditor");
+}
+$("shopEditForm").onsubmit=e=>{
+e.preventDefault();let o=Object.fromEntries(new FormData(e.currentTarget));o.name=o.name.trim();
+if(!o.name)return $("shopError").textContent="Indiquez un nom.";
+if(data.courses.some((c,i)=>i!==editShop&&norm(c.name)===norm(o.name)))
+return $("shopError").textContent="Ce produit existe déjà.";
+Object.assign(data.courses[editShop],o);save("Produit modifié.");showTab("courses");
+};
+
+// REGLAGES
+
+function applySize(){
+let sizes={normal:[16,20,48,18,24],large:[20,24,60,22,32],xl:[24,28,70,26,40]};
+let v=sizes[data.settings.size]||sizes.large;
+["--size","--title","--button","--day","--check"].forEach((k,i)=>
+document.documentElement.style.setProperty(k,v[i]+"px"));
+}
+function loadSettings(){
+let s=data.settings;
+$("sizeSetting").value=s.size;
+$("defaultReminder").value=s.reminder;
+$("ringMode").value=s.ringMode;
+$("ringInterval").value=String(s.ringInterval);
+$("soundSetting").value=s.sound?"yes":"no";
+$("vibrationSetting").value=s.vibration?"yes":"no";
+$("visualSetting").value=s.visual?"yes":"no";
+applySize();
+}
+function saveSettings(){
+let rem=Number($("defaultReminder").value);
+if(!Number.isInteger(rem)||rem< -1||rem>43200)return message("Délai incorrect.");
+Object.assign(data.settings,{
+size:$("sizeSetting").value,
+reminder:rem,
+ringMode:$("ringMode").value,
+ringInterval:Number($("ringInterval").value),
+sound:$("soundSetting").value==="yes",
+vibration:$("vibrationSetting").value==="yes",
+visual:$("visualSetting").value==="yes"
+});applySize();save("Réglages enregistrés.");
+}
+
+// RAPPELS ACTIFS
+
+async function unlockAudio(){
+try{
+let A=window.AudioContext||window.webkitAudioContext;
+if(A){audio=audio||new A();await audio.resume()}
+}catch(e){}
+}
+document.addEventListener("pointerdown",unlockAudio,{once:true});
+function beep(){
+if(data.settings.sound&&audio&&audio.state==="running"){
+let o=audio.createOscillator(),g=audio.createGain();
+o.frequency.value=780;
+g.gain.setValueAtTime(.12,audio.currentTime);
+g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.6);
+o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.6);
+}
+if(data.settings.vibration&&navigator.vibrate)navigator.vibrate([300,150,300]);
+}
+async function testSound(){
+await unlockAudio();beep();message("Test du rappel.");
+}
+
+const alerts=new Map();
+const acknowledged=new Set();
+
+function showReminder(key,state){
+let box=document.createElement("div");box.className="reminder";
+let title=document.createElement("strong");
+title.textContent="🔔 "+state.title+" à "+state.time;
+box.append(title);
+let actions=document.createElement("div");actions.className="row";
+actions.append(button("OK","green",()=>{
+acknowledged.add(key);alerts.delete(key);box.remove();
+}));
+let snooze=document.createElement("select");
+[5,10,15].forEach(n=>snooze.add(new Option(n+" min",n)));
+actions.append(snooze,button("Reporter","orange",()=>{
+state.next=Date.now()+Number(snooze.value)*60000;
+state.snoozed=true;box.remove();state.box=null;
+}));
+actions.append(button("Consulter","",()=>{
+let i=data.events.findIndex(e=>e.id===state.eventId);
+if(i>=0)openEvent(i);
+}));
+box.append(actions);$("reminderArea").append(box);state.box=box;
+}
+function checkReminders(){
+let now=Date.now();
+for(let e of data.events){
+if(!e.time||e.done||!Number.isFinite(Number(e.rem))||Number(e.rem)<0)continue;
+let day=asDate(iso(new Date())),limit=iso(new Date(now+Math.min(Number(e.rem),43200)*60000));
+while(iso(day)<=limit){
+let k=iso(day);
+if(occurs(e,k)&&!e.completedDates?.includes(k)){
+let time=new Date(k+"T"+e.time).getTime();
+let key=e.id+"|"+k+"|"+e.time;
+if(!acknowledged.has(key)&&!alerts.has(key)&&now>=time-e.rem*60000&&now<=time+60000){
+alerts.set(key,{eventId:e.id,title:e.title,time:e.time,next:now,box:null,snoozed:false});
+}
+}
+day.setDate(day.getDate()+1);
+}
+}
+for(let [key,s] of alerts){
+if(!data.events.some(e=>e.id===s.eventId)){
+s.box?.remove();alerts.delete(key);continue;
+}
+if(now<s.next)continue;
+beep();
+if(!s.box)showReminder(key,s);
+s.box.hidden=!data.settings.visual;
+if(!data.settings.visual){
+/* Acquittement disponible dans les réglages : les alertes
+   répétées sont désactivées sans commande visuelle. */
+acknowledged.add(key);s.box.remove();alerts.delete(key);continue;
+}
+s.snoozed=false;
+s.next=data.settings.ringMode==="repeat"?
+now+Math.max(1,data.settings.ringInterval)*60000:Infinity;
+}
+}
+
+// SAUVEGARDES
+
+function backup(){
+let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+let a=document.createElement("a");a.href=URL.createObjectURL(blob);
+a.download="Mon_Agenda_Mobile_"+iso(new Date())+".json";
+a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+$("restore").onchange=async e=>{
+try{
+if(!e.target.files.length)return;
+let restored=normalizeData(JSON.parse(await e.target.files[0].text()));
+if(!confirm("Remplacer les données actuelles par cette sauvegarde ?"))return;
+data=restored;alerts.clear();acknowledged.clear();$("reminderArea").replaceChildren();
+photoToken++;photoLoading=false;
+["contactSearch","noteSearch","noteDate","shopSearch"].forEach(k=>$(k).value="");
+save("Sauvegarde restaurée.");loadSettings();showTab("agenda");
+}catch(e){message("Sauvegarde invalide.")}
+finally{$("restore").value=""}
+};
+
+// INITIALISATION COMPLETE
+
+function initialize(){
+document.querySelectorAll(".categories").forEach(s=>{
+Object.keys(colors).forEach(c=>s.add(new Option(c,c)));
+});
+loadSettings();
+showTab("agenda");
+setInterval(checkReminders,10000);
+}
+
+initialize();
+
+</script>
+
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(function () {
+        console.log("Mon Agenda PWA : installation prête.");
+      })
+      .catch(function (error) {
+        console.error("Erreur PWA :", error);
+      });
+  });
+}
+</script>
+</body>
+</html>
