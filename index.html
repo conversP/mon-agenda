@@ -9,7 +9,9 @@ content="width=device-width,initial-scale=1">
 
 <meta name="theme-color" content="#2465b5">
 
-<title>Mon Agenda V211 SYNC MOBILE</title>
+<title>Mon Agenda V212 SYNC MOBILE</title>
+
+<!-- DEBUT DU BLOC 1/5 V212 SYNC MOBILE -->
 
 <style>
 
@@ -219,6 +221,7 @@ font-size:.8em;
 color:#526477;
 }
 
+
 /* CALENDRIER */
 
 .calendar{
@@ -304,6 +307,7 @@ margin:5px 0;
 display:block;
 }
 
+
 /* CONTACTS ET NOTES */
 
 .listitem{
@@ -386,6 +390,7 @@ text-decoration:none;
 font-weight:bold;
 }
 
+
 /* COURSES */
 
 .shopTabs{
@@ -443,6 +448,7 @@ font-size:27px;
 font-weight:bold;
 }
 
+
 /* MESSAGES */
 
 #status{
@@ -477,7 +483,8 @@ border-radius:8px;
 margin:8px 0;
 }
 
-/* NOUVELLE SYNCHRONISATION V211 */
+
+/* SYNCHRONISATION V212 */
 
 .syncPanel{
 background:white;
@@ -555,6 +562,52 @@ color:#526477;
 overflow-wrap:anywhere;
 }
 
+
+/* GESTION DES CONFLITS DES RENDEZ-VOUS */
+
+.conflictPanel{
+background:#fff4f4;
+border:2px solid #b42318;
+border-radius:9px;
+padding:10px;
+margin:10px 0;
+}
+
+.conflictPanel h3{
+color:#b42318;
+}
+
+.conflictVersion{
+background:white;
+border:1px solid var(--border);
+border-radius:8px;
+padding:10px;
+margin:8px 0;
+overflow-wrap:anywhere;
+}
+
+.conflictVersion h3{
+color:var(--blue);
+}
+
+.conflictVersion p{
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+font-size:.9em;
+}
+
+.conflictActions{
+display:grid;
+grid-template-columns:1fr;
+gap:8px;
+margin-top:12px;
+}
+
+.conflictActions button{
+min-height:var(--button);
+font-weight:bold;
+}
+
 .signature{
 text-align:center;
 font-size:.8em;
@@ -621,13 +674,131 @@ onclick="showTab('courses')">
 
 <div id="status" role="status" hidden></div>
 
+<div id="storageWarning"
+class="warning"
+hidden>
+Stockage local indisponible.
+Conservez votre sauvegarde.
+</div>
+
 <div id="reminderArea"></div>
 
-<!-- AGENDA -->
+
+<!-- AGENDA V212 -->
 
 <section id="agenda">
 
-<button class="wide green" onclick="openEvent()">
+
+<!-- SYNCHRONISATION DES RENDEZ-VOUS -->
+
+<div class="syncPanel">
+
+<div id="eventSyncStatus"
+class="syncStatus"
+role="status">
+⚪ Synchronisation des rendez-vous non activée.
+</div>
+
+<div class="syncControls">
+
+<label>
+
+<input id="eventAutoSync"
+type="checkbox">
+
+Synchronisation automatique des rendez-vous
+
+</label>
+
+<button id="eventSyncNow"
+class="blue"
+type="button"
+onclick="synchronizeEvents()"
+disabled>
+🔄 Synchroniser les rendez-vous
+</button>
+
+<button type="button"
+onclick="showTab('settings')">
+⚙ Connexion Firebase
+</button>
+
+</div>
+
+</div>
+
+
+<!-- PROTECTION DES RENDEZ-VOUS -->
+
+<div id="eventConflictPanel"
+class="conflictPanel"
+hidden>
+
+<h3>⚠ Conflit de synchronisation</h3>
+
+<p id="eventConflictDescription">
+Deux versions différentes du même
+rendez-vous ont été détectées.
+</p>
+
+<p class="muted">
+Vérifiez les informations avant de choisir.
+Les rendez-vous en conflit ne sont pas
+supprimés automatiquement.
+</p>
+
+<div class="conflictVersion">
+
+<h3>Version de ce téléphone</h3>
+
+<div id="eventConflictLocal"></div>
+
+</div>
+
+<div class="conflictVersion">
+
+<h3>Version enregistrée dans Firebase</h3>
+
+<div id="eventConflictRemote"></div>
+
+</div>
+
+<div class="conflictActions">
+
+<button class="green"
+id="keepLocalEvent"
+type="button"
+onclick="resolveEventConflict('local')">
+Conserver la version du téléphone
+</button>
+
+<button class="blue"
+id="keepRemoteEvent"
+type="button"
+onclick="resolveEventConflict('remote')">
+Conserver la version distante
+</button>
+
+<button id="keepBothEvents"
+type="button"
+onclick="resolveEventConflict('both')">
+Conserver les deux versions
+</button>
+
+<button type="button"
+onclick="deferEventConflict()">
+Décider plus tard
+</button>
+
+</div>
+
+</div>
+
+
+<!-- CREATION DES RENDEZ-VOUS -->
+
+<button class="wide green"
+onclick="openEvent()">
 ＋ Créer un événement
 </button>
 
@@ -652,29 +823,28 @@ Jour
 
 <div class="month">
 
-<button onclick="move(-1)">
-❮
-</button>
+<button onclick="move(-1)">❮</button>
 
 <strong id="monthTitle"></strong>
 
-<button onclick="move(1)">
-❯
-</button>
+<button onclick="move(1)">❯</button>
 
 </div>
 
-<button class="wide" onclick="today()">
+<button class="wide"
+onclick="today()">
 Aujourd'hui
 </button>
 
-<div id="calendar" class="calendar"></div>
+<div id="calendar"
+class="calendar"></div>
 
 <h3 id="dayTitle"></h3>
 
 <div id="eventList"></div>
 
 </section>
+
 
 <!-- FORMULAIRE EVENEMENT -->
 
@@ -685,9 +855,7 @@ Aujourd'hui
 <div class="editorBar">
 
 <h2>
-
 📅 <span id="eventHeading">Créer un événement</span>
-
 </h2>
 
 <div class="grid2">
@@ -696,11 +864,24 @@ Aujourd'hui
 ✓ Enregistrer
 </button>
 
-<button type="button" onclick="showTab('agenda')">
+<button type="button"
+onclick="showTab('agenda')">
 Annuler
 </button>
 
 </div>
+
+</div>
+
+
+<!-- AVERTISSEMENT PENDANT LA MODIFICATION -->
+
+<div id="eventEditWarning"
+class="warning"
+hidden>
+
+Ce rendez-vous a été modifié sur un autre appareil.
+Votre saisie ne sera pas écrasée automatiquement.
 
 </div>
 
@@ -713,40 +894,58 @@ Titre
 
 <label>
 Date de début
-<input name="date" type="date" required>
+
+<input name="date"
+type="date"
+required>
+
 </label>
 
 <label>
 Date de fin
-<input name="end" type="date">
+
+<input name="end"
+type="date">
+
 </label>
 
 <label>
 Heure de début
-<input name="time" type="time">
+
+<input name="time"
+type="time">
+
 </label>
 
 <label>
 Heure de fin
-<input name="endtime" type="time">
+
+<input name="endtime"
+type="time">
+
 </label>
 
 </div>
 
 <label>
 Catégorie
-<select name="cat" class="categories"></select>
+
+<select name="cat"
+class="categories"></select>
+
 </label>
 
 <label>
-
 Type
 
 <select name="type">
 
 <option>Rendez-vous</option>
+
 <option>Tâche</option>
+
 <option>Anniversaire</option>
+
 <option>Vacances</option>
 
 </select>
@@ -754,7 +953,6 @@ Type
 </label>
 
 <label>
-
 Répétition
 
 <select name="repeat">
@@ -774,7 +972,6 @@ Répétition
 </label>
 
 <label>
-
 Rappel
 
 <select id="reminderChoice"
@@ -804,7 +1001,8 @@ onchange="customReminder()">
 
 </label>
 
-<label id="customReminderBox" hidden>
+<label id="customReminderBox"
+hidden>
 
 Délai en minutes
 
@@ -824,12 +1022,13 @@ Informations complémentaires
 
 </label>
 
-<p class="error" id="eventError"></p>
+<p class="error"
+id="eventError"></p>
 
 <button class="wide danger"
 id="deleteEvent"
 type="button"
-onclick="deleteRecord('events',editEvent)">
+onclick="deleteCurrentEvent()">
 
 🗑 Supprimer le rendez-vous
 
@@ -839,9 +1038,9 @@ onclick="deleteRecord('events',editEvent)">
 
 </section>
 
-<!-- FIN DU BLOC 1/4 -->
+<!-- FIN DU BLOC 1/5 V212 SYNC MOBILE -->
 
-<!-- DEBUT DU BLOC 2/4 -->
+<!-- DEBUT DU BLOC 2/5 V212 SYNC MOBILE -->
 
 <!-- CONTACTS -->
 
@@ -880,7 +1079,8 @@ oninput="renderContacts()">
 ✓ Enregistrer
 </button>
 
-<button type="button" onclick="showTab('contacts')">
+<button type="button"
+onclick="showTab('contacts')">
 Annuler
 </button>
 
@@ -920,7 +1120,9 @@ Catégorie
 
 <label>
 Photo facultative
-<input id="photoInput" type="file" accept="image/*">
+<input id="photoInput"
+type="file"
+accept="image/*">
 </label>
 
 <div id="photoPreview"></div>
@@ -931,7 +1133,9 @@ Retirer la photo
 
 <p id="contactError" class="error"></p>
 
-<div id="duplicateBox" class="warning" hidden></div>
+<div id="duplicateBox"
+class="warning"
+hidden></div>
 
 <button class="wide danger"
 type="button"
@@ -946,12 +1150,15 @@ Supprimer le contact
 
 </section>
 
+
 <!-- NOTES -->
 
 <section id="notes" hidden>
 
 <button class="wide purple" onclick="openNote()">
+
 ＋ Créer une note
+
 </button>
 
 <input id="noteSearch"
@@ -960,14 +1167,19 @@ placeholder="Rechercher une note"
 oninput="renderNotes()">
 
 <label>
+
 Date de création
+
 <input id="noteDate"
 type="date"
 onchange="renderNotes()">
+
 </label>
 
 <button onclick="clearNoteFilters()">
+
 Effacer les filtres
+
 </button>
 
 <p id="noteCount"></p>
@@ -977,6 +1189,7 @@ Effacer les filtres
 </section>
 
 <section id="noteDetail" hidden></section>
+
 
 <!-- FORMULAIRE NOTE -->
 
@@ -991,11 +1204,16 @@ Effacer les filtres
 <div class="grid2">
 
 <button class="green" type="submit">
+
 ✓ Enregistrer
+
 </button>
 
-<button type="button" onclick="showTab('notes')">
+<button type="button"
+onclick="showTab('notes')">
+
 Annuler
+
 </button>
 
 </div>
@@ -1005,27 +1223,41 @@ Annuler
 <p id="noteCreated" class="muted"></p>
 
 <label>
+
 Titre
+
 <input name="title">
+
 </label>
 
 <label>
+
 Sujet
+
 <input name="subject">
+
 </label>
 
 <label>
+
 Catégorie
+
 <select name="cat" class="categories"></select>
+
 </label>
 
 <label>
+
 Ma note
+
 <textarea name="text"></textarea>
+
 </label>
 
 <p class="muted">
+
 Dictée via le microphone du clavier Android.
+
 </p>
 
 <p id="noteError" class="error"></p>
@@ -1043,7 +1275,8 @@ Supprimer la note
 
 </section>
 
-<!-- COURSES AVEC SYNCHRONISATION INTEGREE -->
+
+<!-- COURSES : CONSERVATION DE LA V211 -->
 
 <section id="courses" hidden>
 
@@ -1108,6 +1341,7 @@ Ma réserve
 
 </div>
 
+
 <!-- LISTE DES ACHATS -->
 
 <div id="buyPage">
@@ -1115,22 +1349,31 @@ Ma réserve
 <form id="shopForm">
 
 <label>
+
 Produit
+
 <input name="name"
 required
 maxlength="150"
 placeholder="Nom du produit">
+
 </label>
 
 <label>
+
 Quantité facultative
+
 <input name="quantity"
 maxlength="50"
 placeholder="Exemple : 1 kg">
+
 </label>
 
-<button class="wide orange" type="submit">
+<button class="wide orange"
+type="submit">
+
 ＋ Ajouter
+
 </button>
 
 </form>
@@ -1140,6 +1383,7 @@ placeholder="Exemple : 1 kg">
 <div id="buyList"></div>
 
 </div>
+
 
 <!-- RESERVE -->
 
@@ -1158,6 +1402,7 @@ oninput="renderShop()">
 
 </section>
 
+
 <!-- MODIFICATION DES COURSES -->
 
 <section id="shopEditor" hidden>
@@ -1171,7 +1416,9 @@ oninput="renderShop()">
 <div class="grid2">
 
 <button class="green" type="submit">
+
 ✓ Enregistrer
+
 </button>
 
 <button type="button"
@@ -1186,14 +1433,21 @@ Annuler
 </div>
 
 <label>
+
 Produit
+
 <input name="name"
 required maxlength="150">
+
 </label>
 
 <label>
+
 Quantité
-<input name="quantity" maxlength="50">
+
+<input name="quantity"
+maxlength="50">
+
 </label>
 
 <p class="error" id="shopError"></p>
@@ -1210,6 +1464,7 @@ Supprimer le produit
 
 </section>
 
+
 <!-- REGLAGES -->
 
 <section id="settings" hidden>
@@ -1222,6 +1477,7 @@ onclick="showTab('agenda')">
 </button>
 
 <h2>⚙ Réglages</h2>
+
 
 <!-- AFFICHAGE -->
 
@@ -1247,6 +1503,7 @@ onchange="saveSettings()">
 </label>
 
 </div>
+
 
 <!-- RAPPELS -->
 
@@ -1274,11 +1531,15 @@ Mode de sonnerie
 onchange="saveSettings()">
 
 <option value="once">
+
 Une seule fois
+
 </option>
 
 <option value="repeat">
+
 Jusqu'à acquittement
+
 </option>
 
 </select>
@@ -1347,7 +1608,8 @@ onchange="saveSettings()">
 
 </label>
 
-<button class="wide" onclick="testSound()">
+<button class="wide"
+onclick="testSound()">
 
 🔔 Tester le rappel
 
@@ -1358,9 +1620,14 @@ onchange="saveSettings()">
 Dans cette version HTML, les rappels
 nécessitent que la page reste active.
 
+Les notifications lorsque le téléphone
+est en veille feront l'objet d'une
+évolution ultérieure.
+
 </p>
 
 </div>
+
 
 <!-- SAUVEGARDES -->
 
@@ -1368,13 +1635,15 @@ nécessitent que la page reste active.
 
 <h3>💾 Sauvegardes</h3>
 
-<button class="wide green" onclick="backup()">
+<button class="wide green"
+onclick="backup()">
 
 Sauvegarder mes données
 
 </button>
 
-<button class="wide" onclick="$('restore').click()">
+<button class="wide"
+onclick="$('restore').click()">
 
 Restaurer une sauvegarde
 
@@ -1388,25 +1657,30 @@ hidden>
 <p class="muted">
 
 Sauvegarde compatible avec les données
-des versions V116 et V117 PC.
+des versions V116, V117 et V118 PC.
+
+Les données locales sont sauvegardées
+indépendamment de Firebase.
 
 </p>
 
 </div>
 
+
 <!-- CONNEXION FIREBASE -->
 
 <div class="card">
 
-<h3>🔄 Synchronisation</h3>
+<h3>🔄 Connexion personnelle Firebase</h3>
 
 <p class="muted">
 
-Les courses et leur réserve sont synchronisées
-avec Mon Agenda V117 SYNC PC.
+Les courses, leur réserve et les rendez-vous
+peuvent être synchronisés avec
+Mon Agenda V118 SYNC PC.
 
-Les rendez-vous, les contacts et les notes
-restent enregistrés localement.
+Les contacts et les notes restent
+enregistrés localement.
 
 </p>
 
@@ -1465,6 +1739,23 @@ Se déconnecter
 <p id="firebaseAccount"
 class="syncAccount"></p>
 
+</div>
+
+
+<!-- SYNCHRONISATION INDEPENDANTE DES COURSES -->
+
+<div class="card">
+
+<h3>🛒 Synchronisation des courses</h3>
+
+<div id="settingsCourseSyncStatus"
+class="syncStatus"
+role="status">
+
+⚪ Synchronisation non connectée.
+
+</div>
+
 <div class="syncControls">
 
 <label>
@@ -1491,7 +1782,58 @@ disabled>
 
 </div>
 
-<!-- INFORMATIONS SYNCHRONISATION -->
+
+<!-- SYNCHRONISATION INDEPENDANTE DES RENDEZ-VOUS -->
+
+<div class="card">
+
+<h3>📅 Synchronisation des rendez-vous</h3>
+
+<div id="settingsEventSyncStatus"
+class="syncStatus"
+role="status">
+
+⚪ Synchronisation non activée.
+
+</div>
+
+<div class="syncControls">
+
+<label>
+
+<input id="settingsEventAutoSync"
+type="checkbox">
+
+Synchronisation automatique des rendez-vous
+
+</label>
+
+<button id="settingsEventSyncNow"
+class="wide blue"
+type="button"
+onclick="synchronizeEvents()"
+disabled>
+
+🔄 Synchroniser les rendez-vous
+
+</button>
+
+</div>
+
+<p class="muted">
+
+La synchronisation des rendez-vous
+est indépendante de celle des courses.
+
+Elle est désactivée par défaut lors
+du premier démarrage de la V212.
+
+</p>
+
+</div>
+
+
+<!-- INFORMATIONS -->
 
 <div class="card">
 
@@ -1505,21 +1847,62 @@ disabled>
 
 <p>🔴 Conflit ou erreur de synchronisation.</p>
 
-<p>⚪ Compte Firebase non connecté.</p>
+<p>⚪ Synchronisation inactive ou compte non connecté.</p>
 
-<h3>Gestion des conflits</h3>
+<h3>Gestion des conflits dans les courses</h3>
 
 <p class="muted">
 
 En cas de conflit, les données locales
 sont conservées.
 
-Pour les courses, vérifiez les deux versions
-de l'article concerné.
+Vérifiez les informations sur les deux appareils
+avant toute suppression.
 
-Vous pouvez supprimer volontairement cet article
-sur les deux appareils, puis le recréer
+Pour résoudre un conflit simple dans les courses,
+vous pouvez supprimer volontairement l'article
+concerné sur les deux appareils, puis le recréer
 après rétablissement de la synchronisation.
+
+</p>
+
+<h3>Gestion des conflits dans les rendez-vous</h3>
+
+<p class="muted">
+
+Aucun rendez-vous en conflit n'est supprimé
+automatiquement pour résoudre le conflit.
+
+Les deux versions sont présentées
+afin de permettre un choix.
+
+</p>
+
+<p>
+
+Vous pouvez :
+
+</p>
+
+<ul>
+
+<li>Conserver la version du téléphone.</li>
+
+<li>Conserver la version distante.</li>
+
+<li>Conserver les deux versions.</li>
+
+<li>Décider plus tard.</li>
+
+</ul>
+
+<p class="muted">
+
+Une copie de sécurité sera enregistrée
+avant la validation d'un choix.
+
+Un conflit concernant les rendez-vous
+n'empêche pas la synchronisation des courses.
 
 </p>
 
@@ -1529,9 +1912,14 @@ après rétablissement de la synchronisation.
 
 <h3>À propos</h3>
 
-<p>Mon Agenda V211 SYNC mobile</p>
+<p>Mon Agenda V212 SYNC MOBILE</p>
 
-<p>Stockage local et synchronisation des courses.</p>
+<p>
+
+Synchronisation des courses
+et des rendez-vous.
+
+</p>
 
 <p>Objectif : aucun abonnement payant.</p>
 
@@ -1543,7 +1931,7 @@ après rétablissement de la synchronisation.
 
 <footer class="signature">
 
-<strong>📅 Mon Agenda V211 SYNC mobile</strong>
+<strong>📅 Mon Agenda V212 SYNC MOBILE</strong>
 
 <br>
 
@@ -1555,6 +1943,7 @@ Décembre 2026
 
 </footer>
 
+
 <!-- DEBUT DU PROGRAMME JAVASCRIPT -->
 
 <script>
@@ -1563,13 +1952,23 @@ Décembre 2026
 
 const $=id=>document.getElementById(id);
 
-/* STOCKAGE LOCAL DISTINCT */
 
-const STORAGE="mon_agenda_v211_sync_mobile";
+// STOCKAGES LOCAUX V212
 
-const OLD_STORAGE="mon_agenda_v200_mobile";
+const STORAGE="mon_agenda_v212_sync_mobile";
 
-const COURSE_SYNC_STORAGE="mon_agenda_courses_sync_v211";
+const OLD_STORAGE="mon_agenda_v211_sync_mobile";
+
+const COURSE_SYNC_STORAGE="mon_agenda_courses_sync_v212";
+
+const OLD_COURSE_SYNC_STORAGE="mon_agenda_courses_sync_v211";
+
+const EVENT_SYNC_STORAGE="mon_agenda_events_sync_v212";
+
+const EVENT_CONFLICT_ARCHIVE="mon_agenda_event_conflicts_v212";
+
+
+// CATEGORIES
 
 const colors={
 
@@ -1580,6 +1979,9 @@ Professionnel:"#e58a30",
 Famille:"#159b62"
 
 };
+
+
+// PARAMETRES PAR DEFAUT
 
 const defaults={
 
@@ -1601,6 +2003,9 @@ mail:"default"
 
 };
 
+
+// DONNEES GENERALES
+
 let data={
 
 events:[],
@@ -1615,6 +2020,7 @@ settings:{...defaults}
 
 };
 
+
 let selected=iso(new Date());
 
 let cursor=new Date();
@@ -1624,6 +2030,10 @@ let view="month";
 let activeTab="agenda";
 
 let editEvent=-1;
+
+let editEventId=null;
+
+let editEventInitial=null;
 
 let editContact=-1;
 
@@ -1651,11 +2061,16 @@ let audio=null;
 
 let statusTimer;
 
-let courseSyncChangeHook=null;
-
 let migrationReadable=true;
 
-/* FONCTIONS GENERALES */
+let courseSyncChangeHook=null;
+
+let eventSyncChangeHook=null;
+
+let restoreInProgress=false;
+
+
+// FONCTIONS GENERALES
 
 function iso(d){
 
@@ -1671,11 +2086,13 @@ String(d.getDate()).padStart(2,"0")
 
 }
 
+
 function asDate(s){
 
 return new Date(s+"T12:00:00");
 
 }
+
 
 function uid(){
 
@@ -1684,6 +2101,14 @@ return globalThis.crypto?.randomUUID?.()
 ||Date.now()+"-"+Math.random();
 
 }
+
+
+function clone(v){
+
+return JSON.parse(JSON.stringify(v));
+
+}
+
 
 function esc(s){
 
@@ -1703,9 +2128,12 @@ return String(s??"").replace(/[&<>"']/g,c=>({
 
 }
 
+
 function norm(s){
 
-return String(s??"").normalize("NFD")
+return String(s??"")
+
+.normalize("NFD")
 
 .replace(/[\u0300-\u036f]/g,"")
 
@@ -1717,6 +2145,7 @@ return String(s??"").normalize("NFD")
 
 }
 
+
 function safeImage(s){
 
 return typeof s==="string"
@@ -1727,6 +2156,7 @@ return typeof s==="string"
 
 }
 
+
 function category(s){
 
 return Object.prototype.hasOwnProperty.call(colors,s)
@@ -1735,7 +2165,8 @@ return Object.prototype.hasOwnProperty.call(colors,s)
 
 }
 
-/* COMPATIBILITE DES SAUVEGARDES */
+
+// COMPATIBILITE DES SAUVEGARDES
 
 function normalizeData(x){
 
@@ -1755,13 +2186,21 @@ events:(x.events||x.agenda).map(e=>({
 
 ...e,
 
-id:e.id||uid(),
+id:String(e.id||uid()),
 
 cat:category(e.cat||e.category),
 
 repeat:e.repeat||"none",
 
-rem:Number(e.rem??15)
+rem:Number(e.rem??(
+
+e.reminder==="none"?-1:
+
+e.reminder==="custom"?e.custom:
+
+e.reminder??15
+
+))
 
 })),
 
@@ -1829,7 +2268,8 @@ x.settings.size:"large"
 
 }
 
-/* MESSAGES TEMPORAIRES */
+
+// MESSAGES TEMPORAIRES
 
 function message(t){
 
@@ -1849,7 +2289,8 @@ statusTimer=setTimeout(
 
 }
 
-/* CHARGEMENT ET MIGRATION LOCALE */
+
+// CHARGEMENT ET MIGRATION DEPUIS V211
 
 try{
 
@@ -1867,7 +2308,23 @@ if(old){
 
 data=normalizeData(JSON.parse(old));
 
+}else{
+
+let legacy=localStorage.getItem(
+
+"mon_agenda_v200_mobile"
+
+);
+
+if(legacy){
+
+data=normalizeData(JSON.parse(legacy));
+
 }
+
+}
+
+// L'ancien stockage V211 reste intact.
 
 localStorage.setItem(
 
@@ -1883,25 +2340,30 @@ JSON.stringify(data)
 
 migrationReadable=false;
 
-message(
+$("storageWarning").hidden=false;
 
-"Impossible de lire les données locales. " +
+$("storageWarning").textContent=
 
-"Les anciennes données ne seront pas écrasées."
+"Impossible de lire les données locales. "+
 
-);
+"Les anciennes données ne seront pas écrasées. "+
+
+"Utilisez une sauvegarde valide.";
 
 }
 
-/* ENREGISTREMENT LOCAL */
+
+// ENREGISTREMENT LOCAL
 
 function save(t){
 
 if(!migrationReadable){
 
+$("storageWarning").hidden=false;
+
 message(
 
-"Enregistrement suspendu. " +
+"Enregistrement suspendu. "+
 
 "Vérifiez votre sauvegarde locale."
 
@@ -1921,15 +2383,23 @@ JSON.stringify(data)
 
 );
 
+$("storageWarning").hidden=true;
+
 if(t)message(t);
 
 }catch(e){
 
+$("storageWarning").hidden=false;
+
+$("storageWarning").textContent=
+
+"Stockage indisponible ou plein. "+
+
+"Effectuez une sauvegarde.";
+
 message(
 
-"Stockage indisponible ou plein. " +
-
-"Effectuez une sauvegarde."
+"Enregistrement local impossible."
 
 );
 
@@ -1937,9 +2407,19 @@ return false;
 
 }
 
+if(!restoreInProgress){
+
 if(typeof courseSyncChangeHook==="function"){
 
 courseSyncChangeHook();
+
+}
+
+if(typeof eventSyncChangeHook==="function"){
+
+eventSyncChangeHook();
+
+}
 
 }
 
@@ -1947,7 +2427,8 @@ return true;
 
 }
 
-/* REMPLISSAGE DES FORMULAIRES */
+
+// REMPLISSAGE DES FORMULAIRES
 
 function fill(form,values){
 
@@ -1967,7 +2448,8 @@ el.value=v??"";
 
 }
 
-/* NAVIGATION */
+
+// NAVIGATION
 
 function showPage(id){
 
@@ -1984,6 +2466,7 @@ $("navigation").hidden=
 window.scrollTo(0,0);
 
 }
+
 
 function showTab(tab){
 
@@ -2009,13 +2492,35 @@ b.dataset.tab===tab
 
 );
 
-if(tab==="agenda")renderAgenda();
+if(tab==="agenda"){
 
-if(tab==="contacts")renderContacts();
+editEvent=-1;
 
-if(tab==="notes")renderNotes();
+editEventId=null;
+
+editEventInitial=null;
+
+$("eventEditWarning").hidden=true;
+
+renderAgenda();
+
+}
+
+if(tab==="contacts"){
+
+renderContacts();
+
+}
+
+if(tab==="notes"){
+
+renderNotes();
+
+}
 
 if(tab==="courses"){
+
+editShop=-1;
 
 editShopId=null;
 
@@ -2025,9 +2530,16 @@ showShop(shopActive);
 
 }
 
-if(tab==="settings")loadSettings();
+if(tab==="settings"){
+
+loadSettings();
 
 }
+
+}
+
+
+// CREATION DES BOUTONS
 
 function button(text,cls,fn){
 
@@ -2045,9 +2557,39 @@ return b;
 
 }
 
-/* SUPPRESSION DES DONNEES */
+
+// VALIDATION DES HEURES
+
+function normalizeTime(s){
+
+s=String(s||"").trim();
+
+if(!s)return "";
+
+if(/^\d{3,4}$/.test(s)){
+
+s=s.padStart(4,"0");
+
+s=s.slice(0,2)+":"+s.slice(2);
+
+}
+
+return /^([01]\d|2[0-3]):[0-5]\d$/.test(s)?
+
+s:
+
+null;
+
+}
+
+
+// SUPPRESSION DES DONNEES
 
 function deleteRecord(type,i){
+
+if(!["events","contacts","notes","courses"].includes(type))
+
+return;
 
 let item=data[type][i];
 
@@ -2069,11 +2611,25 @@ q+=" Toute la série ou période sera supprimée.";
 
 }
 
+if(type==="events"){
+
+q+=" La suppression sera synchronisée lorsque la connexion sera disponible.";
+
+}
+
 if(!confirm(q))return;
+
+let previous=clone(data[type]);
 
 data[type].splice(i,1);
 
-save("Élément supprimé.");
+if(!save("Élément supprimé.")){
+
+data[type]=previous;
+
+return;
+
+}
 
 showTab(
 
@@ -2083,7 +2639,66 @@ type==="events"?"agenda":type
 
 }
 
-/* SUPPRESSION SECURISEE D'UN PRODUIT */
+
+// SUPPRESSION SECURISEE D'UN RENDEZ-VOUS
+
+function deleteCurrentEvent(){
+
+if(editEventId===null)return;
+
+let index=data.events.findIndex(
+
+e=>e.id===editEventId
+
+);
+
+if(index<0){
+
+$("eventEditWarning").hidden=false;
+
+$("eventError").textContent=
+
+"Ce rendez-vous a déjà été supprimé sur un autre appareil.";
+
+return;
+
+}
+
+let current=data.events[index];
+
+// Vérifier que le rendez-vous n'a pas été
+// modifié depuis l'ouverture du formulaire.
+
+if(editEventInitial&&
+
+!sameValue(
+
+canonicalEvent(current),
+
+canonicalEvent(editEventInitial)
+
+)){
+
+$("eventEditWarning").hidden=false;
+
+$("eventError").textContent=
+
+"Ce rendez-vous a changé depuis son ouverture. "+
+
+"Revenez à l'agenda et ouvrez-le à nouveau "+
+
+"avant de le supprimer.";
+
+return;
+
+}
+
+deleteRecord("events",index);
+
+}
+
+
+// SUPPRESSION SECURISEE D'UN PRODUIT
 
 function deleteCurrentShop(){
 
@@ -2109,17 +2724,19 @@ deleteRecord("courses",index);
 
 }
 
-// FIN DU BLOC 2/4
 
-// DEBUT DU BLOC 3/4
+// FIN DU BLOC 2/5 V212 SYNC MOBILE
 
-// AGENDA
+// DEBUT DU BLOC 3/5 V212 SYNC MOBILE
+
+// CALENDRIER ET RENDEZ-VOUS
 
 function occurs(e,k){
 
 if(!e.date||k<e.date)return false;
 
-if(e.excludedDates?.includes(k))return false;
+if(Array.isArray(e.excludedDates)&&
+e.excludedDates.includes(k))return false;
 
 if(k<=(e.end||e.date))return true;
 
@@ -2151,7 +2768,9 @@ index:i
 
 data.contacts.forEach((c,i)=>{
 
-if(c.birth&&c.birth<=k&&c.birth.slice(5)===k.slice(5))
+if(c.birth&&
+c.birth<=k&&
+c.birth.slice(5)===k.slice(5)){
 
 a.push({
 
@@ -2166,6 +2785,8 @@ index:-1,
 contact:i
 
 });
+
+}
 
 });
 
@@ -2287,6 +2908,7 @@ d=asDate(selected);
 
 }
 
+
 for(let i=0;i<count;i++){
 
 let k=iso(d);
@@ -2310,15 +2932,12 @@ renderAgenda();
 );
 
 if(k===selected)
-
 b.classList.add("selected");
 
 if(k===iso(new Date()))
-
 b.classList.add("today");
 
 if(view==="month"&&
-
 d.getMonth()!==cursor.getMonth())
 
 b.classList.add("other");
@@ -2352,6 +2971,7 @@ box.append(b);
 d.setDate(d.getDate()+1);
 
 }
+
 
 $("dayTitle").textContent=
 
@@ -2401,6 +3021,7 @@ $("dayTitle").textContent=
 
 }
 
+
 for(let k of days){
 
 let items=eventsFor(k);
@@ -2423,6 +3044,7 @@ list.append(h);
 
 }
 
+
 for(let e of items){
 
 let b=button(
@@ -2433,13 +3055,15 @@ let b=button(
 
 ()=>{
 
-if(e.index>=0)
+if(e.index>=0){
 
-openEvent(e.index);
+openEventById(e.id);
 
-else
+}else{
 
 showContact(e.contact);
+
+}
 
 }
 
@@ -2532,6 +3156,7 @@ touchY=e.changedTouches[0].clientY;
 
 );
 
+
 $("calendar").addEventListener(
 
 "touchend",
@@ -2555,7 +3180,7 @@ move(dx<0?1:-1);
 );
 
 
-// RENDEZ-VOUS
+// RAPPEL PERSONNALISE
 
 function customReminder(){
 
@@ -2566,11 +3191,40 @@ $("reminderChoice").value!=="custom";
 }
 
 
+// OUVERTURE SECURISEE DES RENDEZ-VOUS
+
+function openEventById(id){
+
+let i=data.events.findIndex(
+
+e=>e.id===id
+
+);
+
+if(i<0){
+
+message("Ce rendez-vous n'existe plus.");
+
+renderAgenda();
+
+return;
+
+}
+
+openEvent(i);
+
+}
+
+
 function openEvent(i=-1){
 
 editEvent=i;
 
 let e=data.events[i]||{};
+
+editEventId=i>=0?e.id:null;
+
+editEventInitial=i>=0?clone(e):null;
 
 fill($("eventForm"),{
 
@@ -2628,10 +3282,124 @@ i<0?
 
 $("eventError").textContent="";
 
+$("eventEditWarning").hidden=true;
+
 showPage("eventEditor");
 
 }
 
+
+// PROTECTION DES CHAMPS MODIFIES
+
+function eventEditableValues(e){
+
+return {
+
+title:String(e?.title??""),
+
+date:String(e?.date??""),
+
+end:String(e?.end??""),
+
+time:String(e?.time??""),
+
+endtime:String(e?.endtime??""),
+
+cat:category(e?.cat),
+
+type:e?.type||"Rendez-vous",
+
+repeat:e?.repeat||"none",
+
+rem:Number(e?.rem??15),
+
+description:String(e?.description??"")
+
+};
+
+}
+
+
+function mergeEventEditor(initial,current,proposed){
+
+let b=eventEditableValues(initial);
+
+let c=eventEditableValues(current);
+
+let p=eventEditableValues(proposed);
+
+let result={...current};
+
+for(let k of Object.keys(p)){
+
+let baseValue=b[k];
+
+let currentValue=c[k];
+
+let proposedValue=p[k];
+
+if(proposedValue===baseValue){
+
+result[k]=currentValue;
+
+}else if(
+
+currentValue===baseValue||
+
+currentValue===proposedValue
+
+){
+
+result[k]=proposedValue;
+
+}else{
+
+let labels={
+
+title:"titre",
+
+date:"date de début",
+
+end:"date de fin",
+
+time:"heure de début",
+
+endtime:"heure de fin",
+
+cat:"catégorie",
+
+type:"type",
+
+repeat:"répétition",
+
+rem:"rappel",
+
+description:"informations complémentaires"
+
+};
+
+throw Error(
+
+"Le champ « "+
+
+(labels[k]||k)+
+
+" » a également été modifié sur un autre appareil. "+
+
+"Votre saisie reste affichée."
+
+);
+
+}
+
+}
+
+return result;
+
+}
+
+
+// ENREGISTREMENT DES RENDEZ-VOUS
 
 $("eventForm").onsubmit=e=>{
 
@@ -2657,7 +3425,19 @@ return $("eventError").textContent=
 
 "Date de fin incorrecte.";
 
-if(o.time&&o.endtime&&
+o.time=normalizeTime(o.time);
+
+o.endtime=normalizeTime(o.endtime);
+
+if(o.time===null||o.endtime===null)
+
+return $("eventError").textContent=
+
+"Heure incorrecte.";
+
+if(o.time&&
+
+o.endtime&&
 
 (!o.end||o.end===o.date)&&
 
@@ -2693,33 +3473,146 @@ o.repeat==="none")
 
 o.repeat="year";
 
-let old=data.events[editEvent]||{};
+let result;
 
-o={
+let index=-1;
 
-...old,
+if(editEventId===null){
+
+result={
 
 ...o,
 
-id:old.id||uid()
+id:uid()
 
 };
 
-if(editEvent<0)
+}else{
 
-data.events.push(o);
+index=data.events.findIndex(
 
-else
+x=>x.id===editEventId
 
-data.events[editEvent]=o;
+);
 
-selected=o.date;
+if(index<0){
 
-cursor=asDate(o.date);
+$("eventEditWarning").hidden=false;
+
+$("eventError").textContent=
+
+"Ce rendez-vous a été supprimé sur un autre appareil. "+
+
+"Votre saisie est conservée dans le formulaire. "+
+
+"Copiez les informations utiles avant de le quitter.";
+
+return;
+
+}
+
+let current=data.events[index];
+
+try{
+
+result=mergeEventEditor(
+
+editEventInitial,
+
+current,
+
+o
+
+);
+
+result.id=current.id;
+
+}catch(err){
+
+$("eventEditWarning").hidden=false;
+
+$("eventError").textContent=err.message;
+
+return;
+
+}
+
+}
+
+
+// Validation des informations après fusion.
+
+if(result.end&&result.end<result.date){
+
+$("eventError").textContent=
+
+"La fusion donne une date de fin incorrecte.";
+
+return;
+
+}
+
+if(result.time&&result.endtime&&
+
+(!result.end||result.end===result.date)&&
+
+result.endtime<result.time){
+
+$("eventError").textContent=
+
+"La fusion donne une heure de fin antérieure au début.";
+
+return;
+
+}
+
+try{
+
+result=canonicalEvent(result);
+
+}catch(err){
+
+$("eventError").textContent=err.message;
+
+return;
+
+}
+
+let previous=clone(data.events);
+
+if(index<0){
+
+data.events.push(result);
+
+}else{
+
+data.events[index]=result;
+
+}
+
+if(!save("Événement enregistré.")){
+
+data.events=previous;
+
+$("eventError").textContent=
+
+"Enregistrement impossible. Votre saisie reste affichée.";
+
+return;
+
+}
+
+selected=result.date;
+
+cursor=asDate(result.date);
 
 view="month";
 
-save("Événement enregistré.");
+editEvent=-1;
+
+editEventId=null;
+
+editEventInitial=null;
 
 showTab("agenda");
 
@@ -2735,10 +3628,13 @@ let cls="avatar"+(large?" large":"");
 if(safeImage(c.photo))
 
 return `<img class="${cls}"
+
 src="${esc(c.photo)}"
+
 alt="Photo">`;
 
 return `<span class="${cls}">${
+
 esc(
 
 String(c.name||"")
@@ -2876,6 +3772,7 @@ $("contactDetail").innerHTML=`
 <div class="editorBar">
 
 <button class="wide green"
+
 onclick="showTab('contacts')">
 
 ← Contacts
@@ -2915,6 +3812,7 @@ SMS
 ${c.mail?`
 
 <a class="contactAction"
+
 href="mailto:${esc(c.mail)}">
 
 ✉ E-mail
@@ -2926,6 +3824,7 @@ href="mailto:${esc(c.mail)}">
 ${c.address?`
 
 <a class="contactAction"
+
 href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address)}">
 
 📍 Itinéraire
@@ -2977,6 +3876,7 @@ esc(asDate(c.birth).toLocaleDateString("fr-FR"))
 </div>
 
 <button class="wide green"
+
 onclick="openContact(${i})">
 
 Modifier
@@ -2984,6 +3884,7 @@ Modifier
 </button>
 
 <button class="wide danger"
+
 onclick="deleteRecord('contacts',${i})">
 
 Supprimer
@@ -3047,7 +3948,9 @@ $("photoPreview").innerHTML=
 photo?
 
 `<img class="avatar large"
+
 src="${esc(photo)}"
+
 alt="Photo">`
 
 :"";
@@ -3165,6 +4068,8 @@ r.readAsDataURL(f);
 };
 
 
+// DETECTION DES CONTACTS EN DOUBLE
+
 function phoneKey(p){
 
 let s=String(p||"").replace(/\D/g,"");
@@ -3243,6 +4148,7 @@ ${esc(data.contacts[i].name)}
 </b>
 
 <button class="wide" type="button"
+
 onclick="resolveDuplicate('modify')">
 
 Modifier l'existant
@@ -3250,6 +4156,7 @@ Modifier l'existant
 </button>
 
 <button class="wide" type="button"
+
 onclick="resolveDuplicate('merge')">
 
 Fusionner
@@ -3257,6 +4164,7 @@ Fusionner
 </button>
 
 <button class="wide" type="button"
+
 onclick="resolveDuplicate('replace')">
 
 Remplacer
@@ -3264,13 +4172,15 @@ Remplacer
 </button>
 
 <button class="wide" type="button"
+
 onclick="resolveDuplicate('keep')">
 
 Conserver les deux
 
 </button>
 
-<button class="wide" type="button"
+<button type="button"
+
 onclick="$('duplicateBox').hidden=true;pendingContact=null">
 
 Annuler
@@ -3289,6 +4199,8 @@ finishContact(c);
 
 
 function finishContact(c){
+
+let previous=clone(data.contacts);
 
 let old=data.contacts[editContact]||{};
 
@@ -3310,11 +4222,23 @@ else
 
 data.contacts[editContact]=c;
 
+if(!save("Contact enregistré.")){
+
+data.contacts=previous;
+
+$("contactError").textContent=
+
+"Enregistrement impossible. Votre saisie reste affichée.";
+
+return false;
+
+}
+
 $("contactSearch").value="";
 
-save("Contact enregistré.");
-
 showTab("contacts");
+
+return true;
 
 }
 
@@ -3326,6 +4250,8 @@ if(!pendingContact)return;
 let c=pendingContact;
 
 let old=data.contacts[duplicateIndex];
+
+if(!old)return;
 
 let result;
 
@@ -3339,9 +4265,11 @@ return;
 
 if(action==="keep"){
 
-finishContact(c);
+if(finishContact(c)){
 
 pendingContact=null;
+
+}
 
 return;
 
@@ -3407,6 +4335,8 @@ result[k]=c[k];
 
 if(!result)return;
 
+let previous=clone(data.contacts);
+
 data.contacts[duplicateIndex]=result;
 
 if(editContact>=0&&
@@ -3415,11 +4345,21 @@ editContact!==duplicateIndex)
 
 data.contacts.splice(editContact,1);
 
+if(!save("Contact mis à jour.")){
+
+data.contacts=previous;
+
+$("contactError").textContent=
+
+"Impossible d'enregistrer la modification.";
+
+return;
+
+}
+
 pendingContact=null;
 
 $("contactSearch").value="";
-
-save("Contact mis à jour.");
 
 showTab("contacts");
 
@@ -3590,6 +4530,7 @@ $("noteDetail").innerHTML=`
 <div class="editorBar">
 
 <button class="wide purple"
+
 onclick="showTab('notes')">
 
 ← Retour aux notes
@@ -3641,6 +4582,7 @@ ${safeImage(n.sketch)?`
 </div>
 
 <button class="wide purple"
+
 onclick="openNote(${i})">
 
 Modifier
@@ -3648,6 +4590,7 @@ Modifier
 </button>
 
 <button class="wide danger"
+
 onclick="deleteRecord('notes',${i})">
 
 Supprimer
@@ -3710,17 +4653,19 @@ new FormData(e.currentTarget)
 
 );
 
+let old=data.notes[editNote]||{};
+
 if(!n.title.trim()&&
 
 !n.subject.trim()&&
 
-!n.text.trim())
+!n.text.trim()&&
+
+!old.sketch)
 
 return $("noteError").textContent=
 
 "Saisissez une note.";
-
-let old=data.notes[editNote]||{};
 
 n={
 
@@ -3744,6 +4689,8 @@ modified:new Date().toISOString()
 
 };
 
+let previous=clone(data.notes);
+
 if(editNote<0)
 
 data.notes.push(n);
@@ -3752,7 +4699,17 @@ else
 
 data.notes[editNote]=n;
 
-save("Note enregistrée.");
+if(!save("Note enregistrée.")){
+
+data.notes=previous;
+
+$("noteError").textContent=
+
+"Enregistrement impossible. Votre note reste affichée.";
+
+return;
+
+}
 
 clearNoteFilters();
 
@@ -3761,7 +4718,7 @@ showTab("notes");
 };
 
 
-// COURSES
+// COURSES : CONSERVATION DES FONCTIONS V211
 
 function showShop(active){
 
@@ -3792,6 +4749,8 @@ renderShop();
 }
 
 
+// AJOUT D'UN PRODUIT
+
 $("shopForm").onsubmit=e=>{
 
 e.preventDefault();
@@ -3809,6 +4768,8 @@ n.name=n.name.trim();
 n.quantity=n.quantity.trim();
 
 if(!n.name)return;
+
+let previous=clone(data.courses);
 
 let old=data.courses.find(
 
@@ -3840,14 +4801,24 @@ active:true
 
 }
 
-f.reset();
+if(!save(n.name+" ajouté.")){
 
-save(n.name+" ajouté.");
+data.courses=previous;
+
+renderShop();
+
+return;
+
+}
+
+f.reset();
 
 renderShop();
 
 };
 
+
+// AFFICHAGE DES COURSES ET DE LA RESERVE
 
 function renderShop(){
 
@@ -4002,9 +4973,11 @@ let c=data.courses.find(x=>x.id===id);
 
 if(!c)return;
 
+let previous=c.active;
+
 c.active=active;
 
-save(
+if(!save(
 
 c.name+(
 
@@ -4016,14 +4989,18 @@ active?
 
 )
 
-);
+)){
+
+c.active=previous;
+
+}
 
 renderShop();
 
 }
 
 
-// MODIFICATION SECURISEE DES ARTICLES
+// MODIFICATION SECURISEE DES COURSES
 
 function openShopById(id){
 
@@ -4109,24 +5086,13 @@ return $("shopError").textContent=
 
 "Indiquez un nom.";
 
-if(data.courses.some(x=>
-
-x.id!==editShopId&&
-
-norm(x.name)===norm(o.name)
-
-))
-
-return $("shopError").textContent=
-
-"Ce produit existe déjà.";
-
-// Protection si un changement distant est arrivé
-// pendant que le formulaire était ouvert.
-
 let fields=["name","quantity"];
 
 let updates={};
+
+
+// Protection contre les modifications distantes
+// pendant l'ouverture du formulaire.
 
 for(let k of fields){
 
@@ -4144,9 +5110,13 @@ if(proposed===initial){
 
 updates[k]=current;
 
-}else if(current===initial||
+}else if(
 
-current===proposed){
+current===initial||
+
+current===proposed
+
+){
 
 updates[k]=proposed;
 
@@ -4154,7 +5124,9 @@ updates[k]=proposed;
 
 $("shopError").textContent=
 
-"Conflit : le produit a également été modifié sur un autre appareil. Vérifiez les deux versions.";
+"Conflit : le produit a également été modifié sur un autre appareil. "+
+
+"Vérifiez les deux versions.";
 
 return;
 
@@ -4174,9 +5146,23 @@ return $("shopError").textContent=
 
 "Ce nom de produit existe déjà.";
 
+let previous=clone(c);
+
 Object.assign(c,updates);
 
-save("Produit modifié.");
+if(!save("Produit modifié.")){
+
+Object.assign(c,previous);
+
+$("shopError").textContent=
+
+"Impossible d'enregistrer la modification.";
+
+return;
+
+}
+
+editShop=-1;
 
 editShopId=null;
 
@@ -4186,39 +5172,26 @@ showTab("courses");
 
 };
 
-// FIN DU BLOC 3/4
 
-// DEBUT DU BLOC 4/4
+// FIN DU BLOC 3/5 V212 SYNC MOBILE
+
+// DEBUT DU BLOC 4/5 V212 SYNC MOBILE
 
 // REGLAGES D'AFFICHAGE
 
 function applySize(){
 
 let sizes={
-
 normal:[16,20,48,18,24],
-
 large:[20,24,60,22,32],
-
 xl:[24,28,70,26,40]
-
 };
 
 let v=sizes[data.settings.size]||sizes.large;
 
 ["--size","--title","--button","--day","--check"]
-
 .forEach((k,i)=>
-
-document.documentElement.style.setProperty(
-
-k,
-
-v[i]+"px"
-
-)
-
-);
+document.documentElement.style.setProperty(k,v[i]+"px"));
 
 }
 
@@ -4228,17 +5201,11 @@ function loadSettings(){
 let s=data.settings;
 
 $("sizeSetting").value=s.size;
-
 $("defaultReminder").value=s.reminder;
-
 $("ringMode").value=s.ringMode;
-
 $("ringInterval").value=String(s.ringInterval);
-
 $("soundSetting").value=s.sound?"yes":"no";
-
 $("vibrationSetting").value=s.vibration?"yes":"no";
-
 $("visualSetting").value=s.visual?"yes":"no";
 
 applySize();
@@ -4251,8 +5218,9 @@ function saveSettings(){
 let rem=Number($("defaultReminder").value);
 
 if(!Number.isInteger(rem)||rem< -1||rem>43200)
-
 return message("Délai incorrect.");
+
+let previous=clone(data.settings);
 
 Object.assign(data.settings,{
 
@@ -4272,21 +5240,26 @@ visual:$("visualSetting").value==="yes"
 
 });
 
-applySize();
+if(!save("Réglages enregistrés.")){
 
-save("Réglages enregistrés.");
+data.settings=previous;
+loadSettings();
+return;
+
+}
+
+applySize();
 
 }
 
 
-// RAPPELS ACTIFS
+// ACTIVATION DU SIGNAL SONORE
 
 async function unlockAudio(){
 
 try{
 
 let A=window.AudioContext||
-
 window.webkitAudioContext;
 
 if(A){
@@ -4297,63 +5270,57 @@ await audio.resume();
 
 }
 
-}catch(e){}
+}catch(e){
+
+console.warn("Audio indisponible.");
+
+}
 
 }
 
 
 document.addEventListener(
-
 "pointerdown",
-
 unlockAudio,
-
 {once:true}
-
 );
 
+
+// SIGNAL SONORE ET VIBRATION
 
 function beep(){
 
 if(data.settings.sound&&
-
 audio&&audio.state==="running"){
 
 let o=audio.createOscillator();
-
 let g=audio.createGain();
 
 o.frequency.value=780;
 
 g.gain.setValueAtTime(
-
 .12,
-
 audio.currentTime
-
 );
 
 g.gain.exponentialRampToValueAtTime(
-
 .001,
-
 audio.currentTime+.6
-
 );
 
 o.connect(g);
-
 g.connect(audio.destination);
 
 o.start();
-
 o.stop(audio.currentTime+.6);
 
 }
 
-if(data.settings.vibration&&navigator.vibrate)
+if(data.settings.vibration&&navigator.vibrate){
 
 navigator.vibrate([300,150,300]);
+
+}
 
 }
 
@@ -4369,6 +5336,8 @@ message("Test du rappel.");
 }
 
 
+// RAPPELS ACTIFS
+
 const alerts=new Map();
 
 const acknowledged=new Set();
@@ -4383,7 +5352,6 @@ box.className="reminder";
 let title=document.createElement("strong");
 
 title.textContent=
-
 "🔔 "+state.title+" à "+state.time;
 
 box.append(title);
@@ -4391,6 +5359,9 @@ box.append(title);
 let actions=document.createElement("div");
 
 actions.className="row";
+
+
+// ACQUITTEMENT DU RAPPEL
 
 actions.append(
 
@@ -4405,6 +5376,9 @@ box.remove();
 })
 
 );
+
+
+// REPORT DU RAPPEL
 
 let snooze=document.createElement("select");
 
@@ -4421,7 +5395,6 @@ snooze,
 button("Reporter","orange",()=>{
 
 state.next=Date.now()+
-
 Number(snooze.value)*60000;
 
 state.snoozed=true;
@@ -4434,14 +5407,15 @@ state.box=null;
 
 );
 
+
+// CONSULTATION DU RENDEZ-VOUS
+
 actions.append(
 
 button("Consulter","",()=>{
 
 let i=data.events.findIndex(
-
 e=>e.id===state.eventId
-
 );
 
 if(i>=0)openEvent(i);
@@ -4459,18 +5433,66 @@ state.box=box;
 }
 
 
+// VERIFICATION DES RAPPELS
+
 function checkReminders(){
 
 let now=Date.now();
 
+
+// Actualisation des alertes existantes
+
+for(let [key,state] of alerts){
+
+let current=data.events.find(
+e=>e.id===state.eventId
+);
+
+if(!current||
+current.done||
+Number(current.rem)<0||
+current.time!==state.time||
+!occurs(current,state.date)||
+current.completedDates?.includes(state.date)||
+Number(current.rem)!==state.rem){
+
+state.box?.remove();
+
+alerts.delete(key);
+
+continue;
+
+}
+
+if(current.title!==state.title){
+
+state.title=current.title;
+
+if(state.box){
+
+let title=state.box.querySelector("strong");
+
+if(title){
+
+title.textContent=
+"🔔 "+state.title+" à "+state.time;
+
+}
+
+}
+
+}
+
+}
+
+
+// Recherche des nouveaux rappels
+
 for(let e of data.events){
 
 if(!e.time||
-
 e.done||
-
 !Number.isFinite(Number(e.rem))||
-
 Number(e.rem)<0)
 
 continue;
@@ -4480,9 +5502,7 @@ let day=asDate(iso(new Date()));
 let limit=iso(
 
 new Date(
-
 now+Math.min(Number(e.rem),43200)*60000
-
 )
 
 );
@@ -4492,21 +5512,17 @@ while(iso(day)<=limit){
 let k=iso(day);
 
 if(occurs(e,k)&&
-
 !e.completedDates?.includes(k)){
 
-let time=
-
-new Date(k+"T"+e.time).getTime();
+let time=new Date(
+k+"T"+e.time
+).getTime();
 
 let key=e.id+"|"+k+"|"+e.time;
 
 if(!acknowledged.has(key)&&
-
 !alerts.has(key)&&
-
 now>=time-e.rem*60000&&
-
 now<=time+60000){
 
 alerts.set(key,{
@@ -4515,7 +5531,11 @@ eventId:e.id,
 
 title:e.title,
 
+date:k,
+
 time:e.time,
+
+rem:Number(e.rem),
 
 next:now,
 
@@ -4535,31 +5555,28 @@ day.setDate(day.getDate()+1);
 
 }
 
-for(let [key,s] of alerts){
 
-if(!data.events.some(e=>e.id===s.eventId)){
+// DECLENCHEMENT DES ALERTES
 
-s.box?.remove();
+for(let [key,state] of alerts){
 
-alerts.delete(key);
-
-continue;
-
-}
-
-if(now<s.next)continue;
+if(now<state.next)continue;
 
 beep();
 
-if(!s.box)showReminder(key,s);
+if(!state.box){
 
-s.box.hidden=!data.settings.visual;
+showReminder(key,state);
+
+}
+
+state.box.hidden=!data.settings.visual;
 
 if(!data.settings.visual){
 
 acknowledged.add(key);
 
-s.box.remove();
+state.box.remove();
 
 alerts.delete(key);
 
@@ -4567,11 +5584,16 @@ continue;
 
 }
 
-s.snoozed=false;
+state.snoozed=false;
 
-s.next=data.settings.ringMode==="repeat"?
+state.next=
 
-now+Math.max(1,data.settings.ringInterval)*60000:
+data.settings.ringMode==="repeat"?
+
+now+Math.max(
+1,
+Number(data.settings.ringInterval)||2
+)*60000:
 
 Infinity;
 
@@ -4580,13 +5602,64 @@ Infinity;
 }
 
 
-// SAUVEGARDES
+// SAUVEGARDE COMPLETE V212
 
 function backup(){
 
+let conflictArchive=[];
+
+try{
+
+let raw=localStorage.getItem(
+EVENT_CONFLICT_ARCHIVE
+);
+
+if(raw){
+
+conflictArchive=JSON.parse(raw);
+
+}
+
+}catch(e){
+
+message(
+"Archive des conflits illisible."
+);
+
+}
+
+let content={
+
+...data,
+
+backupVersion:"V212",
+
+backupDate:new Date().toISOString(),
+
+syncHistory:{
+
+courses:clone(courseMeta),
+
+events:clone(eventMeta)
+
+},
+
+pendingEventConflict:
+
+pendingEventConflict?
+
+clone(pendingEventConflict):
+
+null,
+
+eventConflictArchive:conflictArchive
+
+};
+
+
 let blob=new Blob(
 
-[JSON.stringify(data,null,2)],
+[JSON.stringify(content,null,2)],
 
 {type:"application/json"}
 
@@ -4598,9 +5671,11 @@ a.href=URL.createObjectURL(blob);
 
 a.download=
 
-"Mon_Agenda_V211_Mobile_"+
+"Mon_Agenda_V212_Mobile_"+
 
-iso(new Date())+".json";
+iso(new Date())+
+
+".json";
 
 a.click();
 
@@ -4615,11 +5690,26 @@ setTimeout(
 }
 
 
+// RESTAURATION PROTEGEE
+
 $("restore").onchange=async e=>{
+
+let previousData=null;
+let previousReadable=migrationReadable;
 
 try{
 
 if(!e.target.files.length)return;
+
+if(courseBusy||eventBusy||restoreInProgress){
+
+alert(
+"Attendez la fin de la synchronisation."
+);
+
+return;
+
+}
 
 let raw=JSON.parse(
 
@@ -4629,9 +5719,11 @@ await e.target.files[0].text()
 
 let restored=normalizeData(raw);
 
-if(syncBusy){
+if(courseBusy||eventBusy||restoreInProgress){
 
-alert("Attendez la fin de la synchronisation.");
+alert(
+"Une synchronisation est en cours. Réessayez."
+);
 
 return;
 
@@ -4645,15 +5737,57 @@ if(!confirm(
 
 if(!confirm(
 
-"La synchronisation automatique sera désactivée. Vérifiez les courses restaurées avant de les synchroniser."
+"Les synchronisations automatiques seront désactivées. Vérifiez les données restaurées avant de les synchroniser à nouveau."
 
 ))return;
 
-let previousData=data;
+restoreInProgress=true;
 
-let previousReadable=migrationReadable;
+refreshSyncButtons();
 
 setCourseAutoSync(false);
+
+setEventAutoSync(false);
+
+clearTimeout(courseTimer);
+
+clearTimeout(eventTimer);
+
+
+// CONSERVER UNE COPIE AVANT RESTAURATION
+
+previousData=clone(data);
+
+let recovery={
+
+savedAt:new Date().toISOString(),
+
+data:previousData,
+
+courseMeta:clone(courseMeta),
+
+eventMeta:clone(eventMeta),
+
+pendingEventConflict:
+
+pendingEventConflict?
+
+clone(pendingEventConflict):
+
+null
+
+};
+
+localStorage.setItem(
+
+"mon_agenda_v212_before_restore",
+
+JSON.stringify(recovery)
+
+);
+
+
+// RESTAURATION DES DONNEES LOCALES
 
 data=restored;
 
@@ -4665,11 +5799,33 @@ data=previousData;
 
 migrationReadable=previousReadable;
 
-throw Error("Enregistrement de la sauvegarde impossible.");
+throw Error(
+
+"Impossible d'enregistrer la sauvegarde."
+
+);
 
 }
 
-alerts.forEach(s=>s.box?.remove());
+
+// PROTECTION DE LA SYNCHRONISATION
+
+// Les anciens historiques sont conservés.
+// Une restauration ne doit pas déclencher
+// automatiquement une écriture dans Firebase.
+
+rememberObservedData();
+
+pendingEventConflict=null;
+
+eventConflictDeferred=false;
+
+$("eventConflictPanel").hidden=true;
+
+
+// REINITIALISATION DES RAPPELS
+
+alerts.forEach(state=>state.box?.remove());
 
 alerts.clear();
 
@@ -4677,11 +5833,18 @@ acknowledged.clear();
 
 $("reminderArea").replaceChildren();
 
+
+// REINITIALISATION DES FORMULAIRES
+
 photoToken++;
 
 photoLoading=false;
 
 editEvent=-1;
+
+editEventId=null;
+
+editEventInitial=null;
 
 editContact=-1;
 
@@ -4695,6 +5858,8 @@ editShopInitial=null;
 
 pendingContact=null;
 
+$("eventEditWarning").hidden=true;
+
 [
 
 "contactSearch",
@@ -4707,28 +5872,114 @@ pendingContact=null;
 
 ].forEach(k=>$(k).value="");
 
+
+// RESTAURATION DES ARCHIVES DE CONFLITS
+
+if(Array.isArray(raw.eventConflictArchive)){
+
+try{
+
+let existing=JSON.parse(
+
+localStorage.getItem(
+EVENT_CONFLICT_ARCHIVE
+)||"[]"
+
+);
+
+if(!Array.isArray(existing))existing=[];
+
+let combined=[...existing];
+
+for(let item of raw.eventConflictArchive){
+
+if(!combined.some(x=>sameValue(x,item))){
+
+combined.push(item);
+
+}
+
+}
+
+localStorage.setItem(
+
+EVENT_CONFLICT_ARCHIVE,
+
+JSON.stringify(combined)
+
+);
+
+}catch(err){
+
+console.warn(
+"Archive non restaurée.",
+err
+);
+
+}
+
+}
+
+
+// RETOUR A L'AGENDA
+
 loadSettings();
 
 showTab("agenda");
 
-message("Sauvegarde restaurée.");
+renderShop();
+
+setCourseStatus(
+
+"orange",
+
+"Sauvegarde restaurée. Synchronisation automatique désactivée."
+
+);
+
+setEventStatus(
+
+"orange",
+
+"Sauvegarde restaurée. Synchronisation automatique désactivée."
+
+);
+
+message(
+
+"Sauvegarde restaurée. Vérifiez les données avant toute synchronisation."
+
+);
 
 }catch(e){
 
-message("Restauration impossible : "+e.message);
+message(
+
+"Restauration impossible : "+e.message
+
+);
 
 }finally{
 
+restoreInProgress=false;
+
 $("restore").value="";
+
+refreshSyncButtons();
 
 }
 
 };
 
 
+// FIN DU BLOC 4/5 V212 SYNC MOBILE
+
+// DEBUT DU BLOC 5/5 V212 SYNC MOBILE
+
 // CONFIGURATION FIREBASE
 
-const FIREBASE_UID="ZfBDVj1LDXdajdVlRzdXKWGAjhx1";
+const FIREBASE_UID=
+"ZfBDVj1LDXdajdVlRzdXKWGAjhx1";
 
 const FIREBASE_CONFIG={
 
@@ -4748,54 +5999,78 @@ appId:"1:491172254538:web:ea3f7b789d5e5f210de7b3"
 
 
 let firebaseAuth=null;
-
 let firebaseDb=null;
-
 let firebaseFirestore=null;
-
 let firebaseAuthentication=null;
 
-let firebaseReference=null;
-
 let firebaseReady=false;
-
 let firebaseInitializing=false;
+let authBusy=false;
 
-let firebaseModulesLoaded=false;
+let courseReference=null;
+let eventReference=null;
 
-let syncBusy=false;
+let courseBusy=false;
+let eventBusy=false;
 
-let syncTimer=null;
+let courseTimer=null;
+let eventTimer=null;
 
-let syncMetaReadable=true;
+let courseMetaReadable=true;
+let eventMetaReadable=true;
+
+let pendingEventConflict=null;
+let eventConflictDeferred=false;
 
 let applyingRemote=false;
 
 
-let syncMeta={
+// COMPARAISON STABLE DES DONNEES
 
-base:[],
+function stableValue(v){
 
-revision:0,
+if(Array.isArray(v)){
 
-auto:true
+return v.map(stableValue);
 
-};
+}
 
+if(v!==null&&typeof v==="object"){
 
-// PREPARATION DES DONNEES
+let result=Object.create(null);
 
-function syncClone(v){
+for(let k of Object.keys(v).sort()){
 
-return JSON.parse(JSON.stringify(v));
+if(v[k]!==undefined){
+
+result[k]=stableValue(v[k]);
+
+}
+
+}
+
+return result;
+
+}
+
+return v;
 
 }
 
 
+function sameValue(a,b){
+
+return JSON.stringify(stableValue(a))===
+JSON.stringify(stableValue(b));
+
+}
+
+
+// NORMALISATION DES COURSES
+
 function canonicalCourses(items){
 
 if(!Array.isArray(items))
-
 throw Error("Liste de courses invalide.");
 
 let ids=new Set();
@@ -4803,20 +6078,18 @@ let ids=new Set();
 return items.map(c=>{
 
 if(!c||
-
 typeof c.id!=="string"||
-
 !c.id||
-
 typeof c.name!=="string"||
-
 !c.name.trim())
 
 throw Error("Produit invalide.");
 
 if(ids.has(c.id))
 
-throw Error("Identifiant de produit en double.");
+throw Error(
+"Identifiant de produit en double."
+);
 
 ids.add(c.id);
 
@@ -4841,75 +6114,274 @@ a.id.localeCompare(b.id)
 }
 
 
-function syncEqual(a,b){
+// VALIDATION DES DATES
 
-return JSON.stringify(a)===JSON.stringify(b);
+function validISODate(s){
 
-}
-
-
-function coursesDirty(){
-
-try{
-
-return !syncEqual(
-
-canonicalCourses(data.courses),
-
-canonicalCourses(syncMeta.base)
-
-);
-
-}catch(e){
-
-return true;
-
-}
-
-}
-
-
-// MEMORISATION DE LA SYNCHRONISATION
-
-function persistSyncMeta(){
-
-if(!syncMetaReadable)return false;
-
-try{
-
-localStorage.setItem(
-
-COURSE_SYNC_STORAGE,
-
-JSON.stringify(syncMeta)
-
-);
-
-return true;
-
-}catch(e){
-
-setSyncStatus(
-
-"red",
-
-"Impossible d'enregistrer les informations de synchronisation."
-
-);
+if(typeof s!=="string"||
+!/^\d{4}-\d{2}-\d{2}$/.test(s))
 
 return false;
 
-}
+let d=new Date(s+"T12:00:00");
+
+return Number.isFinite(d.getTime())&&
+iso(d)===s;
 
 }
 
+
+// NORMALISATION DES RENDEZ-VOUS
+// COMPATIBLE AVEC LA V118 PC
+
+function canonicalEvent(e){
+
+if(!e||
+typeof e.id!=="string"||
+!e.id||
+typeof e.title!=="string"||
+!e.title.trim())
+
+throw Error("Rendez-vous invalide.");
+
+if(!validISODate(e.date))
+
+throw Error(
+"Date incorrecte pour "+e.title
+);
+
+let end=String(e.end??"");
+
+if(end&&(
+!validISODate(end)||
+end<e.date
+)){
+
+throw Error(
+"Date de fin incorrecte pour "+e.title
+);
+
+}
+
+let time=normalizeTime(e.time);
+let endtime=normalizeTime(e.endtime);
+
+if(time===null||endtime===null){
+
+throw Error(
+"Heure incorrecte pour "+e.title
+);
+
+}
+
+if(time&&endtime&&
+(!end||end===e.date)&&
+endtime<time){
+
+throw Error(
+"Heure de fin incorrecte pour "+e.title
+);
+
+}
+
+let rem=Number(e.rem??15);
+
+if(!Number.isInteger(rem)||
+rem< -1||
+rem>43200){
+
+throw Error(
+"Rappel incorrect pour "+e.title
+);
+
+}
+
+let allowedTypes=[
+
+"Rendez-vous",
+"Tâche",
+"Anniversaire",
+"Vacances"
+
+];
+
+let allowedRepeats=[
+
+"none",
+"day",
+"week",
+"month",
+"year"
+
+];
+
+let type=e.type||"Rendez-vous";
+
+let repeat=e.repeat||"none";
+
+if(!allowedTypes.includes(type))
+
+throw Error(
+"Type de rendez-vous invalide."
+);
+
+if(!allowedRepeats.includes(repeat))
+
+throw Error("Répétition invalide.");
+
+return {
+
+id:e.id,
+
+title:e.title.trim(),
+
+date:e.date,
+
+end,
+
+time,
+
+endtime,
+
+cat:category(e.cat),
+
+type,
+
+repeat,
+
+rem,
+
+description:String(e.description??""),
+
+done:e.done===true,
+
+excludedDates:Array.isArray(e.excludedDates)?
+
+[...new Set(
+e.excludedDates.filter(validISODate)
+)].sort():
+
+[],
+
+completedDates:Array.isArray(e.completedDates)?
+
+[...new Set(
+e.completedDates.filter(validISODate)
+)].sort():
+
+[]
+
+};
+
+}
+
+
+function canonicalEvents(items){
+
+if(!Array.isArray(items))
+
+throw Error(
+"Liste de rendez-vous invalide."
+);
+
+let ids=new Set();
+
+return items.map(e=>{
+
+let item=canonicalEvent(e);
+
+if(ids.has(item.id))
+
+throw Error(
+"Identifiant de rendez-vous en double."
+);
+
+ids.add(item.id);
+
+return item;
+
+}).sort((a,b)=>
+
+a.id.localeCompare(b.id)
+
+);
+
+}
+
+
+// HISTORIQUES DE SYNCHRONISATION
+
+let courseMeta={
+
+base:[],
+
+revision:0,
+
+auto:false
+
+};
+
+
+let eventMeta={
+
+base:[],
+
+revision:0,
+
+auto:false
+
+};
+
+
+// RECUPERATION DE L'HISTORIQUE V211
 
 try{
 
 let raw=localStorage.getItem(
-
 COURSE_SYNC_STORAGE
+);
 
+if(!raw){
+
+raw=localStorage.getItem(
+OLD_COURSE_SYNC_STORAGE
+);
+
+}
+
+if(raw){
+
+let x=JSON.parse(raw);
+
+if(!Array.isArray(x.base))
+
+throw Error(
+"Historique des courses invalide."
+);
+
+courseMeta.base=canonicalCourses(x.base);
+
+courseMeta.revision=Number(x.revision)||0;
+
+courseMeta.auto=x.auto!==false;
+
+}
+
+}catch(e){
+
+courseMetaReadable=false;
+
+courseMeta.auto=false;
+
+}
+
+
+// HISTORIQUE DES RENDEZ-VOUS V212
+
+try{
+
+let raw=localStorage.getItem(
+EVENT_SYNC_STORAGE
 );
 
 if(raw){
@@ -4918,28 +6390,94 @@ let x=JSON.parse(raw);
 
 if(!Array.isArray(x.base))
 
-throw Error("Historique de synchronisation invalide.");
+throw Error(
+"Historique des rendez-vous invalide."
+);
 
-syncMeta.base=canonicalCourses(x.base);
+eventMeta.base=canonicalEvents(x.base);
 
-syncMeta.revision=Number(x.revision)||0;
+eventMeta.revision=Number(x.revision)||0;
 
-syncMeta.auto=x.auto!==false;
+eventMeta.auto=x.auto===true;
+
+if(x.pendingConflict){
+
+pendingEventConflict=x.pendingConflict;
+
+}
 
 }
 
 }catch(e){
 
-syncMetaReadable=false;
+eventMetaReadable=false;
 
-syncMeta.auto=false;
+eventMeta.auto=false;
+
+}
+
+
+// ENREGISTREMENT DES HISTORIQUES
+
+function persistCourseMeta(){
+
+if(!courseMetaReadable)return false;
+
+try{
+
+localStorage.setItem(
+
+COURSE_SYNC_STORAGE,
+
+JSON.stringify(courseMeta)
+
+);
+
+return true;
+
+}catch(e){
+
+return false;
+
+}
+
+}
+
+
+function persistEventMeta(){
+
+if(!eventMetaReadable)return false;
+
+try{
+
+localStorage.setItem(
+
+EVENT_SYNC_STORAGE,
+
+JSON.stringify({
+
+...eventMeta,
+
+pendingConflict:pendingEventConflict
+
+})
+
+);
+
+return true;
+
+}catch(e){
+
+return false;
+
+}
 
 }
 
 
 // INDICATEURS VISUELS
 
-function setSyncStatus(color,text){
+function syncStatus(ids,color,text){
 
 let symbols={
 
@@ -4955,13 +6493,7 @@ neutral:"⚪"
 
 };
 
-for(let id of [
-
-"courseSyncStatus",
-
-"firebaseStatus"
-
-]){
+for(let id of ids){
 
 let el=$(id);
 
@@ -4980,14 +6512,60 @@ el.textContent=
 }
 
 
+function setCourseStatus(color,text){
+
+syncStatus(
+
+[
+"courseSyncStatus",
+"settingsCourseSyncStatus"
+],
+
+color,
+
+text
+
+);
+
+}
+
+
+function setEventStatus(color,text){
+
+syncStatus(
+
+[
+"eventSyncStatus",
+"settingsEventSyncStatus"
+],
+
+color,
+
+text
+
+);
+
+}
+
+
+function setFirebaseStatus(color,text){
+
+syncStatus(
+["firebaseStatus"],
+color,
+text
+);
+
+}
+
+
+// ETAT DE LA CONNEXION
+
 function firebaseConnected(){
 
 return firebaseReady&&
-
 firebaseAuth&&
-
 firebaseAuth.currentUser&&
-
 firebaseAuth.currentUser.uid===FIREBASE_UID;
 
 }
@@ -4995,29 +6573,67 @@ firebaseAuth.currentUser.uid===FIREBASE_UID;
 
 function refreshSyncButtons(){
 
-let loggedIn=
+let loggedIn=!!firebaseAuth?.currentUser;
 
-!!firebaseAuth?.currentUser;
+let busy=authBusy||courseBusy||eventBusy;
 
 $("firebaseLogin").disabled=
 
-!firebaseReady||loggedIn||syncBusy;
+!firebaseReady||loggedIn||busy;
 
 $("firebaseLogout").disabled=
 
-!firebaseReady||!loggedIn||syncBusy;
+!firebaseReady||!loggedIn||busy;
 
-$("courseSyncNow").disabled=
+let courseDisabled=
 
-!firebaseConnected()||syncBusy||
+!firebaseConnected()||
 
-!migrationReadable||!syncMetaReadable;
+courseBusy||
 
-$("settingsSyncNow").disabled=
+restoreInProgress||
 
-!firebaseConnected()||syncBusy||
+!migrationReadable||
 
-!migrationReadable||!syncMetaReadable;
+!courseMetaReadable;
+
+$("courseSyncNow").disabled=courseDisabled;
+
+$("settingsSyncNow").disabled=courseDisabled;
+
+let eventDisabled=
+
+!firebaseConnected()||
+
+eventBusy||
+
+restoreInProgress||
+
+!migrationReadable||
+
+!eventMetaReadable;
+
+$("eventSyncNow").disabled=eventDisabled;
+
+$("settingsEventSyncNow").disabled=eventDisabled;
+
+$("keepLocalEvent").disabled=
+
+eventDisabled||!navigator.onLine;
+
+$("keepRemoteEvent").disabled=
+
+eventDisabled||!navigator.onLine;
+
+$("keepBothEvents").disabled=
+
+eventDisabled||
+
+!navigator.onLine||
+
+!pendingEventConflict?.local||
+
+!pendingEventConflict?.remote;
 
 $("firebaseAccount").textContent=
 
@@ -5025,34 +6641,122 @@ firebaseConnected()?
 
 "Compte connecté : "+
 
-(firebaseAuth.currentUser.email||"Compte personnel"):
+(firebaseAuth.currentUser.email||
+"Compte personnel"):
 
 "Aucun compte connecté.";
 
 }
 
 
-// SYNCHRONISATION AUTOMATIQUE
+// SYNCHRONISATION AUTOMATIQUE DES COURSES
 
 function setCourseAutoSync(enabled){
 
-syncMeta.auto=Boolean(enabled);
+courseMeta.auto=Boolean(enabled);
 
-$("courseAutoSync").checked=syncMeta.auto;
+$("courseAutoSync").checked=courseMeta.auto;
 
-$("settingsAutoSync").checked=syncMeta.auto;
+$("settingsAutoSync").checked=courseMeta.auto;
 
-persistSyncMeta();
+clearTimeout(courseTimer);
 
-clearTimeout(syncTimer);
+if(!persistCourseMeta()){
 
-if(syncMeta.auto&&
+courseMeta.auto=false;
 
-firebaseConnected()&&
+$("courseAutoSync").checked=false;
 
-navigator.onLine){
+$("settingsAutoSync").checked=false;
+
+setCourseStatus(
+
+"red",
+
+"Impossible d'enregistrer les réglages."
+
+);
+
+return;
+
+}
+
+if(courseMeta.auto){
 
 scheduleCourseSync();
+
+}else{
+
+setCourseStatus(
+
+"neutral",
+
+"Synchronisation automatique désactivée."
+
+);
+
+}
+
+}
+
+
+// SYNCHRONISATION AUTOMATIQUE DES RENDEZ-VOUS
+
+function setEventAutoSync(enabled){
+
+eventMeta.auto=Boolean(enabled);
+
+$("eventAutoSync").checked=eventMeta.auto;
+
+$("settingsEventAutoSync").checked=eventMeta.auto;
+
+clearTimeout(eventTimer);
+
+if(!persistEventMeta()){
+
+eventMeta.auto=false;
+
+$("eventAutoSync").checked=false;
+
+$("settingsEventAutoSync").checked=false;
+
+setEventStatus(
+
+"red",
+
+"Impossible d'enregistrer les réglages."
+
+);
+
+return;
+
+}
+
+if(eventMeta.auto){
+
+if(pendingEventConflict){
+
+showEventConflict(pendingEventConflict);
+
+}else{
+
+scheduleEventSync();
+
+}
+
+}else{
+
+setEventStatus(
+
+pendingEventConflict?"red":"neutral",
+
+pendingEventConflict?
+
+"Conflit en attente de résolution.":
+
+"Synchronisation automatique désactivée."
+
+);
 
 }
 
@@ -5073,11 +6777,27 @@ setCourseAutoSync(e.target.checked);
 };
 
 
+$("eventAutoSync").onchange=e=>{
+
+setEventAutoSync(e.target.checked);
+
+};
+
+
+$("settingsEventAutoSync").onchange=e=>{
+
+setEventAutoSync(e.target.checked);
+
+};
+
+
+// PLANIFICATION
+
 function scheduleCourseSync(){
 
-clearTimeout(syncTimer);
+clearTimeout(courseTimer);
 
-if(!syncMeta.auto||
+if(!courseMeta.auto||
 
 !firebaseConnected()||
 
@@ -5085,11 +6805,13 @@ if(!syncMeta.auto||
 
 !migrationReadable||
 
-!syncMetaReadable)
+!courseMetaReadable||
+
+restoreInProgress)
 
 return;
 
-syncTimer=setTimeout(
+courseTimer=setTimeout(
 
 ()=>synchronizeCourses(),
 
@@ -5100,21 +6822,74 @@ syncTimer=setTimeout(
 }
 
 
-let lastObservedCourses;
+function scheduleEventSync(){
 
-try{
+clearTimeout(eventTimer);
 
-lastObservedCourses=JSON.stringify(
+if(!eventMeta.auto||
 
-canonicalCourses(data.courses)
+!firebaseConnected()||
+
+!navigator.onLine||
+
+!migrationReadable||
+
+!eventMetaReadable||
+
+restoreInProgress||
+
+pendingEventConflict)
+
+return;
+
+eventTimer=setTimeout(
+
+()=>synchronizeEvents(),
+
+800
 
 );
 
+}
+
+
+// DETECTION DES MODIFICATIONS LOCALES
+
+let lastObservedCourses=null;
+
+let lastObservedEvents=null;
+
+
+function rememberObservedData(){
+
+try{
+
+lastObservedCourses=
+
+canonicalCourses(data.courses);
+
 }catch(e){
 
-lastObservedCourses="";
+lastObservedCourses=null;
 
 }
+
+try{
+
+lastObservedEvents=
+
+canonicalEvents(data.events);
+
+}catch(e){
+
+lastObservedEvents=null;
+
+}
+
+}
+
+
+rememberObservedData();
 
 
 courseSyncChangeHook=()=>{
@@ -5125,51 +6900,49 @@ let current;
 
 try{
 
-current=JSON.stringify(
-
-canonicalCourses(data.courses)
-
-);
+current=canonicalCourses(data.courses);
 
 }catch(e){
 
-setSyncStatus("red",e.message);
+setCourseStatus("red",e.message);
 
 return;
 
 }
 
-if(current===lastObservedCourses)return;
+if(sameValue(current,lastObservedCourses))
 
-lastObservedCourses=current;
+return;
+
+lastObservedCourses=clone(current);
 
 if(!navigator.onLine){
 
-setSyncStatus(
+setCourseStatus(
 
 "orange",
 
-"Hors connexion. Données enregistrées localement."
+"Hors connexion. Données conservées."
 
 );
 
 }else if(!firebaseConnected()){
 
-setSyncStatus(
+setCourseStatus(
 
 "neutral",
 
-"Courses enregistrées localement. Connectez-vous à Firebase."
+"Courses enregistrées localement."
 
 );
 
 }else{
 
-setSyncStatus(
+setCourseStatus(
 
 "orange",
 
-"Modifications en attente de synchronisation."
+"Modifications en attente."
 
 );
 
@@ -5180,7 +6953,82 @@ scheduleCourseSync();
 };
 
 
-// FUSION A TROIS VERSIONS
+eventSyncChangeHook=()=>{
+
+if(applyingRemote)return;
+
+let current;
+
+try{
+
+current=canonicalEvents(data.events);
+
+}catch(e){
+
+setEventStatus("red",e.message);
+
+return;
+
+}
+
+if(sameValue(current,lastObservedEvents))
+
+return;
+
+lastObservedEvents=clone(current);
+
+if(pendingEventConflict){
+
+setEventStatus(
+
+"red",
+
+"Un conflit de rendez-vous doit être résolu."
+
+);
+
+return;
+
+}
+
+if(!navigator.onLine){
+
+setEventStatus(
+
+"orange",
+
+"Hors connexion. Rendez-vous conservés."
+
+);
+
+}else if(!eventMeta.auto){
+
+setEventStatus(
+
+"neutral",
+
+"Rendez-vous enregistrés localement."
+
+);
+
+}else{
+
+setEventStatus(
+
+"orange",
+
+"Rendez-vous en attente de synchronisation."
+
+);
+
+scheduleEventSync();
+
+}
+
+};
+
+
+// FUSION DES COURSES
 
 function mergeCourses(base,local,remote){
 
@@ -5200,27 +7048,27 @@ const ids=new Set([
 
 ]);
 
-const output=[];
+let output=[];
 
-for(const id of ids){
+for(let id of ids){
 
-const b=base.find(x=>x.id===id)||null;
+let b=base.find(x=>x.id===id)||null;
 
-const l=local.find(x=>x.id===id)||null;
+let l=local.find(x=>x.id===id)||null;
 
-const r=remote.find(x=>x.id===id)||null;
+let r=remote.find(x=>x.id===id)||null;
 
 let result;
 
-if(syncEqual(l,r)){
+if(sameValue(l,r)){
 
 result=l;
 
-}else if(syncEqual(l,b)){
+}else if(sameValue(l,b)){
 
 result=r;
 
-}else if(syncEqual(r,b)){
+}else if(sameValue(r,b)){
 
 result=l;
 
@@ -5228,47 +7076,25 @@ result=l;
 
 result={id};
 
-for(const k of [
+for(let k of ["name","quantity","active"]){
 
-"name",
-
-"quantity",
-
-"active"
-
-]){
-
-if(syncEqual(l[k],r[k])){
+if(sameValue(l[k],r[k])){
 
 result[k]=l[k];
 
-}else if(syncEqual(l[k],b[k])){
+}else if(sameValue(l[k],b[k])){
 
 result[k]=r[k];
 
-}else if(syncEqual(r[k],b[k])){
+}else if(sameValue(r[k],b[k])){
 
 result[k]=l[k];
 
 }else{
 
-let field={
-
-name:"nom",
-
-quantity:"quantité",
-
-active:"état acheté ou réserve"
-
-}[k];
-
 throw Error(
 
-"Conflit sur "+l.name+
-
-" : "+field+
-
-". Vérifiez les deux appareils."
+"Conflit sur "+l.name+" : "+k
 
 );
 
@@ -5294,21 +7120,19 @@ if(result)output.push(result);
 
 }
 
-const names=new Set();
+let names=new Set();
 
-for(const c of output){
+for(let c of output){
 
-const n=norm(c.name);
+let n=norm(c.name);
 
-if(names.has(n)){
+if(names.has(n))
 
 throw Error(
 
 "Doublon à résoudre : "+c.name
 
 );
-
-}
 
 names.add(n);
 
@@ -5319,21 +7143,27 @@ return canonicalCourses(output);
 }
 
 
-// SYNCHRONISATION FIRESTORE
+// SYNCHRONISATION DES COURSES
 
 async function synchronizeCourses(){
 
-if(!firebaseConnected()||syncBusy)
+if(!firebaseConnected()||
+
+courseBusy||
+
+restoreInProgress)
 
 return;
 
-if(!migrationReadable||!syncMetaReadable){
+if(!migrationReadable||
 
-setSyncStatus(
+!courseMetaReadable){
+
+setCourseStatus(
 
 "red",
 
-"Données locales ou historique illisibles. Synchronisation suspendue."
+"Vérification du stockage local nécessaire."
 
 );
 
@@ -5343,11 +7173,11 @@ return;
 
 if(!navigator.onLine){
 
-setSyncStatus(
+setCourseStatus(
 
 "orange",
 
-"Hors connexion. Données conservées localement."
+"Hors connexion. Données conservées."
 
 );
 
@@ -5355,61 +7185,55 @@ return;
 
 }
 
-syncBusy=true;
+if(!save()||!persistCourseMeta()){
 
-refreshSyncButtons();
+setCourseStatus(
 
-setSyncStatus(
+"red",
 
-"blue",
-
-"Synchronisation en cours..."
+"Stockage local indisponible."
 
 );
 
-let local;
+return;
 
-let base;
+}
+
+courseBusy=true;
+
+refreshSyncButtons();
+
+setCourseStatus(
+
+"blue",
+
+"Synchronisation des courses..."
+
+);
 
 try{
 
-if(!save()||!persistSyncMeta())
+let local=canonicalCourses(data.courses);
 
-throw Error("Stockage local indisponible.");
+let base=canonicalCourses(courseMeta.base);
 
-local=canonicalCourses(data.courses);
-
-base=canonicalCourses(syncMeta.base);
-
-const result=
-
-await firebaseFirestore.runTransaction(
+let result=await firebaseFirestore.runTransaction(
 
 firebaseDb,
 
 async tx=>{
 
-const snap=await tx.get(
+let snap=await tx.get(courseReference);
 
-firebaseReference
-
-);
-
-const remote=snap.exists()?
+let remote=snap.exists()?
 
 snap.data():
 
 {items:[],revision:0};
 
-if(!Array.isArray(remote.items))
+let remoteItems=canonicalCourses(remote.items);
 
-throw Error("Données distantes invalides.");
-
-const remoteItems=
-
-canonicalCourses(remote.items);
-
-const items=mergeCourses(
+let items=mergeCourses(
 
 base,
 
@@ -5419,19 +7243,13 @@ remoteItems
 
 );
 
-let revision=
+let revision=Number(remote.revision)||0;
 
-Number(remote.revision)||0;
-
-if(!syncEqual(items,remoteItems)){
+if(!sameValue(items,remoteItems)){
 
 revision++;
 
-tx.set(
-
-firebaseReference,
-
-{
+tx.set(courseReference,{
 
 items,
 
@@ -5439,29 +7257,19 @@ revision,
 
 updated:firebaseFirestore.serverTimestamp()
 
-}
-
-);
+});
 
 }
 
-return {
-
-items,
-
-revision
-
-};
+return {items,revision};
 
 }
 
 );
 
-const current=
+let current=canonicalCourses(data.courses);
 
-canonicalCourses(data.courses);
-
-const updated=mergeCourses(
+let updated=mergeCourses(
 
 local,
 
@@ -5471,45 +7279,37 @@ result.items
 
 );
 
-const previousCourses=data.courses;
+let previousCourses=clone(data.courses);
 
-const previousMeta=syncClone(syncMeta);
+let previousMeta=clone(courseMeta);
 
 applyingRemote=true;
 
 data.courses=updated;
 
-syncMeta.base=syncClone(result.items);
+courseMeta.base=clone(result.items);
 
-syncMeta.revision=result.revision;
+courseMeta.revision=result.revision;
 
-if(!save()){
-
-data.courses=previousCourses;
-
-syncMeta=previousMeta;
-
-throw Error("Enregistrement local impossible.");
-
-}
-
-if(!persistSyncMeta()){
-
-syncMeta=previousMeta;
+if(!save()||!persistCourseMeta()){
 
 data.courses=previousCourses;
+
+courseMeta=previousMeta;
 
 save();
 
-throw Error("Historique de synchronisation non enregistré.");
+persistCourseMeta();
+
+throw Error(
+
+"Enregistrement local impossible."
+
+);
 
 }
 
-lastObservedCourses=JSON.stringify(
-
-canonicalCourses(data.courses)
-
-);
+lastObservedCourses=clone(updated);
 
 renderShop();
 
@@ -5519,23 +7319,13 @@ if(editShopId!==null&&
 
 $("shopError").textContent=
 
-"Ce produit a été supprimé sur un autre appareil. Revenez aux courses.";
+"Produit supprimé sur un autre appareil.";
 
 }
 
-if(coursesDirty()){
+if(sameValue(updated,courseMeta.base)){
 
-setSyncStatus(
-
-"orange",
-
-"Modifications locales en attente."
-
-);
-
-}else{
-
-setSyncStatus(
+setCourseStatus(
 
 "green",
 
@@ -5545,17 +7335,29 @@ new Date().toLocaleTimeString("fr-FR")
 
 );
 
+}else{
+
+setCourseStatus(
+
+"orange",
+
+"Modifications locales en attente."
+
+);
+
+scheduleCourseSync();
+
 }
 
 }catch(e){
 
-setSyncStatus(
+setCourseStatus(
 
 "red",
 
 (e.message||e.code||"Erreur inconnue")+
 
-" Données locales conservées dans la mesure du stockage disponible."
+". Vérifiez les données locales."
 
 );
 
@@ -5563,7 +7365,819 @@ setSyncStatus(
 
 applyingRemote=false;
 
-syncBusy=false;
+courseBusy=false;
+
+refreshSyncButtons();
+
+}
+
+}
+
+
+// CLASSE DE CONFLIT DES RENDEZ-VOUS
+
+class EventConflictError extends Error{
+
+constructor(conflict){
+
+super("Conflit de rendez-vous.");
+
+this.name="EventConflictError";
+
+this.conflict=conflict;
+
+}
+
+}
+
+
+// FUSION DES RENDEZ-VOUS
+
+function mergeEvents(base,local,remote,resolution=null){
+
+base=canonicalEvents(base);
+
+local=canonicalEvents(local);
+
+remote=canonicalEvents(remote);
+
+let ids=new Set([
+
+...base.map(x=>x.id),
+
+...local.map(x=>x.id),
+
+...remote.map(x=>x.id)
+
+]);
+
+let output=[];
+
+for(let id of ids){
+
+let b=base.find(x=>x.id===id)||null;
+
+let l=local.find(x=>x.id===id)||null;
+
+let r=remote.find(x=>x.id===id)||null;
+
+let result;
+
+
+// RESOLUTION VOLONTAIRE DU CONFLIT
+
+if(resolution&&resolution.id===id){
+
+if(!sameValue(l,resolution.local)||
+
+!sameValue(r,resolution.remote)){
+
+throw new EventConflictError({
+
+id,
+
+base:b,
+
+local:l,
+
+remote:r,
+
+field:"Les données ont changé depuis votre choix."
+
+});
+
+}
+
+if(resolution.choice==="local"){
+
+result=l;
+
+}else if(resolution.choice==="remote"){
+
+result=r;
+
+}else if(resolution.choice==="both"&&l&&r){
+
+result=r;
+
+output.push({
+
+...clone(l),
+
+id:resolution.copyId
+
+});
+
+}else{
+
+throw Error(
+
+"Choix de résolution invalide."
+
+);
+
+}
+
+if(result)output.push(result);
+
+continue;
+
+}
+
+
+// FUSION AUTOMATIQUE
+
+if(sameValue(l,r)){
+
+result=l;
+
+}else if(sameValue(l,b)){
+
+result=r;
+
+}else if(sameValue(r,b)){
+
+result=l;
+
+}else if(b&&l&&r){
+
+result={id};
+
+for(let k of Object.keys(l)){
+
+if(k==="id")continue;
+
+if(sameValue(l[k],r[k])){
+
+result[k]=clone(l[k]);
+
+}else if(sameValue(l[k],b[k])){
+
+result[k]=clone(r[k]);
+
+}else if(sameValue(r[k],b[k])){
+
+result[k]=clone(l[k]);
+
+}else{
+
+throw new EventConflictError({
+
+id,
+
+base:b,
+
+local:l,
+
+remote:r,
+
+field:k
+
+});
+
+}
+
+}
+
+try{
+
+result=canonicalEvent(result);
+
+}catch(e){
+
+throw new EventConflictError({
+
+id,
+
+base:b,
+
+local:l,
+
+remote:r,
+
+field:"Dates ou heures incompatibles après fusion."
+
+});
+
+}
+
+}else{
+
+throw new EventConflictError({
+
+id,
+
+base:b,
+
+local:l,
+
+remote:r,
+
+field:"Modification et suppression simultanées."
+
+});
+
+}
+
+if(result)output.push(result);
+
+}
+
+return canonicalEvents(output);
+
+}
+
+
+// DESCRIPTION DES RENDEZ-VOUS EN CONFLIT
+
+function describeEvent(e){
+
+if(!e){
+
+return "<p><strong>Rendez-vous supprimé</strong></p>";
+
+}
+
+let values=[
+
+["Titre",e.title],
+
+["Date de début",e.date],
+
+["Date de fin",e.end||"Non renseignée"],
+
+["Heure de début",e.time||"Journée entière"],
+
+["Heure de fin",e.endtime||"Non renseignée"],
+
+["Catégorie",e.cat],
+
+["Type",e.type],
+
+["Répétition",e.repeat],
+
+["Rappel",e.rem<0?"Aucun":e.rem+" min"],
+
+["Informations",e.description||"Aucune"],
+
+["Terminé",e.done?"Oui":"Non"],
+
+["Dates exclues",e.excludedDates?.join(", ")||"Aucune"],
+
+["Dates terminées",e.completedDates?.join(", ")||"Aucune"]
+
+];
+
+return values.map(([k,v])=>
+
+"<p><strong>"+esc(k)+
+
+" :</strong><br>"+esc(v)+"</p>"
+
+).join("");
+
+}
+
+
+// AFFICHAGE DU CONFLIT
+
+function showEventConflict(conflict){
+
+pendingEventConflict=clone(conflict);
+
+eventConflictDeferred=false;
+
+let labels={
+
+title:"titre",
+
+date:"date de début",
+
+end:"date de fin",
+
+time:"heure de début",
+
+endtime:"heure de fin",
+
+cat:"catégorie",
+
+type:"type",
+
+repeat:"répétition",
+
+rem:"rappel",
+
+description:"informations complémentaires",
+
+done:"état terminé",
+
+excludedDates:"dates exclues",
+
+completedDates:"dates terminées"
+
+};
+
+$("eventConflictDescription").textContent=
+
+"Deux modifications incompatibles ont été détectées : "+
+
+(conflict.local?.title||
+
+conflict.remote?.title||
+
+conflict.base?.title||
+
+"Rendez-vous")+
+
+". Champ concerné : "+
+
+(labels[conflict.field]||conflict.field);
+
+$("eventConflictLocal").innerHTML=
+
+describeEvent(conflict.local);
+
+$("eventConflictRemote").innerHTML=
+
+describeEvent(conflict.remote);
+
+$("eventConflictPanel").hidden=false;
+
+if(!persistEventMeta()){
+
+setEventStatus(
+
+"red",
+
+"Conflit détecté. Enregistrement de son historique impossible. Effectuez une sauvegarde."
+
+);
+
+}else{
+
+setEventStatus(
+
+"red",
+
+"Conflit détecté. Les deux versions sont conservées."
+
+);
+
+}
+
+refreshSyncButtons();
+
+}
+
+
+// REPORT DE LA DECISION
+
+function deferEventConflict(){
+
+if(!pendingEventConflict)return;
+
+eventConflictDeferred=true;
+
+$("eventConflictPanel").hidden=true;
+
+setEventStatus(
+
+"red",
+
+"Conflit en attente. Appuyez sur Synchroniser les rendez-vous pour le revoir."
+
+);
+
+}
+
+
+// ARCHIVAGE DE SECURITE
+
+function archiveEventConflict(conflict){
+
+try{
+
+let raw=localStorage.getItem(
+
+EVENT_CONFLICT_ARCHIVE
+
+);
+
+let archive=raw?JSON.parse(raw):[];
+
+if(!Array.isArray(archive))
+
+throw Error("Archive invalide.");
+
+archive.push({
+
+savedAt:new Date().toISOString(),
+
+conflict:clone(conflict)
+
+});
+
+localStorage.setItem(
+
+EVENT_CONFLICT_ARCHIVE,
+
+JSON.stringify(archive)
+
+);
+
+return true;
+
+}catch(e){
+
+setEventStatus(
+
+"red",
+
+"Impossible de conserver une copie de sécurité."
+
+);
+
+return false;
+
+}
+
+}
+
+
+// RESOLUTION DU CONFLIT
+
+async function resolveEventConflict(choice){
+
+if(!pendingEventConflict||
+
+eventBusy||
+
+restoreInProgress||
+
+!firebaseConnected()||
+
+!navigator.onLine)
+
+return;
+
+let conflict=clone(pendingEventConflict);
+
+if(choice==="both"&&
+
+(!conflict.local||!conflict.remote))
+
+return;
+
+let labels={
+
+local:"Conserver la version du téléphone",
+
+remote:"Conserver la version distante",
+
+both:"Conserver les deux versions"
+
+};
+
+if(!labels[choice])return;
+
+if(!confirm(
+
+labels[choice]+
+
+" ? Une copie de sécurité sera conservée localement."
+
+))return;
+
+if(!archiveEventConflict(conflict))
+
+return;
+
+let resolution={
+
+id:conflict.id,
+
+local:conflict.local,
+
+remote:conflict.remote,
+
+choice,
+
+copyId:uid()
+
+};
+
+await synchronizeEvents(resolution);
+
+}
+
+
+// SYNCHRONISATION DES RENDEZ-VOUS
+
+async function synchronizeEvents(resolution=null){
+
+if(!firebaseConnected()||
+
+eventBusy||
+
+restoreInProgress)
+
+return;
+
+if(pendingEventConflict&&!resolution){
+
+// Relire les données distantes permet de
+// vérifier si le conflit a déjà été résolu
+// sur l'autre appareil.
+
+$("eventConflictPanel").hidden=true;
+
+}
+
+if(!migrationReadable||
+
+!eventMetaReadable){
+
+setEventStatus(
+
+"red",
+
+"Vérification du stockage local nécessaire."
+
+);
+
+return;
+
+}
+
+if(!navigator.onLine){
+
+setEventStatus(
+
+"orange",
+
+"Hors connexion. Rendez-vous conservés."
+
+);
+
+return;
+
+}
+
+if(!save()||!persistEventMeta()){
+
+setEventStatus(
+
+"red",
+
+"Stockage local indisponible."
+
+);
+
+return;
+
+}
+
+eventBusy=true;
+
+refreshSyncButtons();
+
+setEventStatus(
+
+"blue",
+
+"Synchronisation des rendez-vous..."
+
+);
+
+try{
+
+let local=canonicalEvents(data.events);
+
+let base=canonicalEvents(eventMeta.base);
+
+let result=await firebaseFirestore.runTransaction(
+
+firebaseDb,
+
+async tx=>{
+
+let snap=await tx.get(eventReference);
+
+let remote=snap.exists()?
+
+snap.data():
+
+{items:[],revision:0};
+
+let remoteItems=canonicalEvents(remote.items);
+
+let items=mergeEvents(
+
+base,
+
+local,
+
+remoteItems,
+
+resolution
+
+);
+
+let revision=Number(remote.revision)||0;
+
+if(!sameValue(items,remoteItems)){
+
+revision++;
+
+tx.set(eventReference,{
+
+items,
+
+revision,
+
+updated:firebaseFirestore.serverTimestamp()
+
+});
+
+}
+
+return {items,revision};
+
+}
+
+);
+
+
+// PROTECTION DES MODIFICATIONS EN COURS
+
+let current=canonicalEvents(data.events);
+
+let updated;
+
+try{
+
+updated=mergeEvents(
+
+local,
+
+current,
+
+result.items
+
+);
+
+}catch(e){
+
+if(e instanceof EventConflictError){
+
+eventMeta.base=clone(result.items);
+
+eventMeta.revision=result.revision;
+
+showEventConflict(e.conflict);
+
+return;
+
+}
+
+throw e;
+
+}
+
+let previousEvents=clone(data.events);
+
+let previousMeta=clone(eventMeta);
+
+let previousConflict=pendingEventConflict?
+
+clone(pendingEventConflict):
+
+null;
+
+applyingRemote=true;
+
+data.events=updated;
+
+eventMeta.base=clone(result.items);
+
+eventMeta.revision=result.revision;
+
+pendingEventConflict=null;
+
+if(!save()||!persistEventMeta()){
+
+data.events=previousEvents;
+
+eventMeta=previousMeta;
+
+pendingEventConflict=previousConflict;
+
+save();
+
+persistEventMeta();
+
+throw Error(
+
+"Enregistrement local impossible."
+
+);
+
+}
+
+lastObservedEvents=clone(updated);
+
+eventConflictDeferred=false;
+
+$("eventConflictPanel").hidden=true;
+
+
+// PROTECTION DU FORMULAIRE OUVERT
+
+if(editEventId!==null){
+
+let edited=data.events.find(
+
+e=>e.id===editEventId
+
+);
+
+if(!edited||
+
+!sameValue(
+
+eventEditableValues(edited),
+
+eventEditableValues(editEventInitial)
+
+)){
+
+$("eventEditWarning").hidden=false;
+
+}
+
+}
+
+renderAgenda();
+
+checkReminders();
+
+if(sameValue(updated,eventMeta.base)){
+
+setEventStatus(
+
+"green",
+
+"Rendez-vous synchronisés à "+
+
+new Date().toLocaleTimeString("fr-FR")
+
+);
+
+}else{
+
+setEventStatus(
+
+"orange",
+
+"Modifications locales en attente."
+
+);
+
+scheduleEventSync();
+
+}
+
+}catch(e){
+
+if(e instanceof EventConflictError){
+
+showEventConflict(e.conflict);
+
+}else{
+
+if(pendingEventConflict){
+
+$("eventConflictPanel").hidden=false;
+
+}
+
+setEventStatus(
+
+"red",
+
+(e.message||e.code||"Erreur inconnue")+
+
+". Vérifiez les données locales."
+
+);
+
+}
+
+}finally{
+
+applyingRemote=false;
+
+eventBusy=false;
 
 refreshSyncButtons();
 
@@ -5578,15 +8192,23 @@ $("firebaseLoginForm").onsubmit=async e=>{
 
 e.preventDefault();
 
-if(!firebaseReady||syncBusy)return;
+if(!firebaseReady||
 
-syncBusy=true;
+authBusy||
+
+courseBusy||
+
+eventBusy)
+
+return;
+
+authBusy=true;
 
 refreshSyncButtons();
 
 try{
 
-const result=
+let result=
 
 await firebaseAuthentication.signInWithEmailAndPassword(
 
@@ -5610,9 +8232,9 @@ throw Error("Compte non autorisé.");
 
 }
 
-setSyncStatus(
+setFirebaseStatus(
 
-"neutral",
+"green",
 
 "Compte personnel connecté."
 
@@ -5620,7 +8242,7 @@ setSyncStatus(
 
 }catch(e){
 
-setSyncStatus(
+setFirebaseStatus(
 
 "red",
 
@@ -5634,28 +8256,40 @@ setSyncStatus(
 
 $("firebasePassword").value="";
 
-syncBusy=false;
+authBusy=false;
 
 refreshSyncButtons();
 
 }
 
-if(firebaseConnected()&&syncMeta.auto){
+if(firebaseConnected()){
 
-synchronizeCourses();
+if(courseMeta.auto)scheduleCourseSync();
+
+if(eventMeta.auto)scheduleEventSync();
 
 }
 
 };
 
 
+// DECONNEXION
+
 $("firebaseLogout").onclick=async()=>{
 
-if(syncBusy)return;
+if(authBusy||courseBusy||eventBusy)
+
+return;
+
+authBusy=true;
+
+refreshSyncButtons();
 
 try{
 
-clearTimeout(syncTimer);
+clearTimeout(courseTimer);
+
+clearTimeout(eventTimer);
 
 await firebaseAuthentication.signOut(
 
@@ -5663,19 +8297,41 @@ firebaseAuth
 
 );
 
-setSyncStatus(
+setFirebaseStatus(
 
 "neutral",
 
-"Compte déconnecté. Données locales conservées."
+"Compte déconnecté."
+
+);
+
+setCourseStatus(
+
+"neutral",
+
+"Courses conservées localement."
+
+);
+
+setEventStatus(
+
+pendingEventConflict?"red":"neutral",
+
+pendingEventConflict?
+
+"Conflit conservé localement.":
+
+"Rendez-vous conservés localement."
 
 );
 
 }catch(e){
 
-setSyncStatus("red",e.message);
+setFirebaseStatus("red",e.message);
 
 }finally{
+
+authBusy=false;
 
 refreshSyncButtons();
 
@@ -5694,11 +8350,31 @@ return;
 
 if(!navigator.onLine){
 
-setSyncStatus(
+setFirebaseStatus(
 
 "orange",
 
-"Hors connexion. Agenda disponible localement."
+"Hors connexion."
+
+);
+
+setCourseStatus(
+
+"orange",
+
+"Courses disponibles localement."
+
+);
+
+setEventStatus(
+
+pendingEventConflict?"red":"orange",
+
+pendingEventConflict?
+
+"Conflit en attente.":
+
+"Agenda disponible localement."
 
 );
 
@@ -5713,8 +8389,6 @@ try{
 const url=
 
 "https://www.gstatic.com/firebasejs/13.5.1/";
-
-if(!firebaseModulesLoaded){
 
 const A=await import(url+"firebase-app.js");
 
@@ -5744,14 +8418,16 @@ firebaseAuthentication.browserLocalPersistence
 
 );
 
+await firebaseAuth.authStateReady();
+
 firebaseDb=
 
 firebaseFirestore.getFirestore(app);
 
 
-// MEME ESPACE FIREBASE QUE LA V117 PC
+// ESPACE COURSES V117 V118 V211
 
-firebaseReference=
+courseReference=
 
 firebaseFirestore.doc(
 
@@ -5767,23 +8443,24 @@ FIREBASE_UID,
 
 );
 
-firebaseModulesLoaded=true;
 
-}
+// ESPACE RENDEZ-VOUS V118 V212
 
-await firebaseAuth.authStateReady();
+eventReference=
 
-if(firebaseAuth.currentUser&&
+firebaseFirestore.doc(
 
-firebaseAuth.currentUser.uid!==FIREBASE_UID){
+firebaseDb,
 
-await firebaseAuthentication.signOut(
+"users",
 
-firebaseAuth
+FIREBASE_UID,
+
+"agenda-data",
+
+"events"
 
 );
-
-}
 
 firebaseReady=true;
 
@@ -5801,7 +8478,7 @@ firebaseAuth
 
 );
 
-setSyncStatus(
+setFirebaseStatus(
 
 "red",
 
@@ -5817,39 +8494,55 @@ return;
 
 refreshSyncButtons();
 
-if(!migrationReadable||!syncMetaReadable){
-
-setSyncStatus(
-
-"red",
-
-"Vérification des données locales nécessaire."
-
-);
-
-return;
-
-}
-
 if(firebaseConnected()){
 
-if(!syncBusy){
+setFirebaseStatus(
 
-setSyncStatus(
-
-"neutral",
+"green",
 
 "Compte personnel connecté."
 
 );
 
+if(courseMeta.auto){
+
 scheduleCourseSync();
+
+}else{
+
+setCourseStatus(
+
+"neutral",
+
+"Synchronisation automatique désactivée."
+
+);
+
+}
+
+if(pendingEventConflict){
+
+showEventConflict(pendingEventConflict);
+
+}else if(eventMeta.auto){
+
+scheduleEventSync();
+
+}else{
+
+setEventStatus(
+
+"neutral",
+
+"Synchronisation des rendez-vous non activée."
+
+);
 
 }
 
 }else{
 
-setSyncStatus(
+setFirebaseStatus(
 
 "neutral",
 
@@ -5857,6 +8550,26 @@ setSyncStatus(
 
 );
 
+setCourseStatus(
+
+"neutral",
+
+"Compte non connecté."
+
+);
+
+setEventStatus(
+
+pendingEventConflict?"red":"neutral",
+
+pendingEventConflict?
+
+"Conflit en attente.":
+
+"Compte non connecté."
+
+);
+
 }
 
 }
@@ -5865,25 +8578,15 @@ setSyncStatus(
 
 refreshSyncButtons();
 
-if(firebaseConnected()&&
-
-syncMeta.auto&&
-
-navigator.onLine){
-
-scheduleCourseSync();
-
-}
-
 }catch(e){
 
 firebaseReady=false;
 
 refreshSyncButtons();
 
-setSyncStatus(
+setFirebaseStatus(
 
-navigator.onLine?"red":"orange",
+"red",
 
 "Firebase indisponible. Agenda local utilisable. "+
 
@@ -5904,23 +8607,29 @@ firebaseInitializing=false;
 
 window.addEventListener("online",()=>{
 
+refreshSyncButtons();
+
 if(!firebaseReady){
 
 initializeFirebase();
 
-}else if(firebaseConnected()&&syncMeta.auto){
-
-scheduleCourseSync();
-
 }else{
 
-setSyncStatus(
+setFirebaseStatus(
 
-"neutral",
+firebaseConnected()?"green":"neutral",
 
-"Connexion Internet disponible."
+firebaseConnected()?
+
+"Connexion rétablie.":
+
+"Connectez-vous à Firebase."
 
 );
+
+if(courseMeta.auto)scheduleCourseSync();
+
+if(eventMeta.auto)scheduleEventSync();
 
 }
 
@@ -5929,18 +8638,44 @@ setSyncStatus(
 
 window.addEventListener("offline",()=>{
 
-clearTimeout(syncTimer);
+clearTimeout(courseTimer);
 
-setSyncStatus(
+clearTimeout(eventTimer);
+
+setFirebaseStatus(
 
 "orange",
 
-"Hors connexion. Données conservées localement."
+"Hors connexion."
 
 );
 
+setCourseStatus(
+
+"orange",
+
+"Courses conservées localement."
+
+);
+
+setEventStatus(
+
+pendingEventConflict?"red":"orange",
+
+pendingEventConflict?
+
+"Conflit toujours en attente.":
+
+"Rendez-vous conservés localement."
+
+);
+
+refreshSyncButtons();
+
 });
 
+
+// RETOUR AU PREMIER PLAN
 
 document.addEventListener(
 
@@ -5956,11 +8691,15 @@ if(!firebaseReady){
 
 initializeFirebase();
 
-}else if(firebaseConnected()&&syncMeta.auto){
+}else{
 
-scheduleCourseSync();
+if(courseMeta.auto)scheduleCourseSync();
+
+if(eventMeta.auto)scheduleEventSync();
 
 }
+
+checkReminders();
 
 }
 
@@ -5973,22 +8712,28 @@ scheduleCourseSync();
 
 setInterval(()=>{
 
-if(syncMeta.auto&&
+if(!navigator.onLine||
 
-firebaseConnected()&&
+!firebaseConnected()||
 
-navigator.onLine&&
+document.visibilityState!=="visible"||
 
-document.visibilityState==="visible"){
+restoreInProgress)
+
+return;
+
+if(courseMeta.auto)
 
 synchronizeCourses();
 
-}
+if(eventMeta.auto&&!pendingEventConflict)
+
+synchronizeEvents();
 
 },15000);
 
 
-// DEMARRAGE GENERAL
+// DEMARRAGE GENERAL V212
 
 function initialize(){
 
@@ -6004,27 +8749,71 @@ s.add(new Option(c,c))
 
 });
 
-$("courseAutoSync").checked=syncMeta.auto;
+$("courseAutoSync").checked=
 
-$("settingsAutoSync").checked=syncMeta.auto;
+courseMeta.auto;
+
+$("settingsAutoSync").checked=
+
+courseMeta.auto;
+
+$("eventAutoSync").checked=
+
+eventMeta.auto;
+
+$("settingsEventAutoSync").checked=
+
+eventMeta.auto;
 
 loadSettings();
 
 showTab("agenda");
 
+renderShop();
+
 setInterval(checkReminders,10000);
 
 refreshSyncButtons();
 
-if(!migrationReadable||!syncMetaReadable){
+if(!migrationReadable){
 
-setSyncStatus(
+setFirebaseStatus(
 
 "red",
 
 "Vérifiez les données locales avant de synchroniser."
 
 );
+
+}
+
+if(!courseMetaReadable){
+
+setCourseStatus(
+
+"red",
+
+"Historique des courses illisible."
+
+);
+
+}
+
+if(!eventMetaReadable){
+
+setEventStatus(
+
+"red",
+
+"Historique des rendez-vous illisible."
+
+);
+
+}
+
+if(pendingEventConflict){
+
+showEventConflict(pendingEventConflict);
 
 }
 
@@ -6038,7 +8827,7 @@ initialize();
 </script>
 
 
-<!-- INSTALLATION PWA -->
+<!-- INSTALLATION ET ACTUALISATION PWA -->
 
 <script>
 
@@ -6058,7 +8847,7 @@ navigator.serviceWorker.register(
 
 console.log(
 
-"Mon Agenda PWA : installation prête."
+"Mon Agenda V212 PWA : installation prête."
 
 );
 
@@ -6082,7 +8871,9 @@ console.error(
 
 </script>
 
-<!-- FIN DU PROGRAMME V211 SYNC MOBILE -->
+<!-- FIN DU BLOC 5/5 V212 SYNC MOBILE -->
+
+<!-- FIN DU PROGRAMME V212 SYNC MOBILE -->
 
 <!-- Developpement : Philippe CONVERS -->
 
@@ -6091,4 +8882,3 @@ console.error(
 </body>
 
 </html>
-
