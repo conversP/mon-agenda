@@ -1,8 +1,8 @@
-/* Mon Agenda V211 SYNC MOBILE */
+/* Mon Agenda V212 SYNC MOBILE */
 /* Developpement : Philippe CONVERS */
 /* Decembre 2026 */
 
-const CACHE_NAME = "mon-agenda-v211";
+const CACHE_NAME = "mon-agenda-v212";
 
 const FILES = [
     "./index.html",
@@ -120,4 +120,4 @@ self.addEventListener("fetch", event => {
 
 });
 
-// FIN DU PROGRAMME V211
+// FIN DU PROGRAMME V212
