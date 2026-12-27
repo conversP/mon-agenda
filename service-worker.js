@@ -1,18 +1,14 @@
-/* Mon Agenda V215 SYNC MOBILE */
+/* Mon Agenda V216 SYNC MOBILE */
 /* Developpement : Philippe CONVERS */
 /* Decembre 2026 */
-
-const CACHE_NAME = "mon-agenda-v215";
-
+const CACHE_NAME = "mon-agenda-v216";
 const FILES = [
     "./index.html",
     "./manifest.json",
     "./icon-192.png",
     "./icon-512.png"
 ];
-
 // INSTALLATION
-
 self.addEventListener("install", event => {
     event.waitUntil(
         caches.open(CACHE_NAME)
@@ -24,9 +20,7 @@ self.addEventListener("install", event => {
             .then(() => self.skipWaiting())
     );
 });
-
 // ACTIVATION
-
 self.addEventListener("activate", event => {
     event.waitUntil(
         caches.keys().then(keys =>
@@ -39,18 +33,12 @@ self.addEventListener("activate", event => {
         ).then(() => self.clients.claim())
     );
 });
-
 // GESTION DES CONNEXIONS
-
 self.addEventListener("fetch", event => {
-
     if (event.request.method !== "GET") return;
-
     if (new URL(event.request.url).origin !==
         self.location.origin) return;
-
     // Chargement de l'agenda
-
     if (event.request.mode === "navigate") {
         event.respondWith(
             fetch(event.request)
@@ -59,9 +47,7 @@ self.addEventListener("fetch", event => {
                         new URL(event.request.url).pathname ===
                         new URL("./index.html",
                             self.registration.scope).pathname) {
-
                         const cache = await caches.open(CACHE_NAME);
-
                         await cache.put(
                             "./index.html",
                             response.clone()
@@ -71,23 +57,18 @@ self.addEventListener("fetch", event => {
                 })
                 .catch(async () => {
                     const cache = await caches.open(CACHE_NAME);
-
                     return await cache.match("./index.html") ||
                         Response.error();
                 })
         );
         return;
     }
-
     // Ressources locales
-
     event.respondWith(
         caches.open(CACHE_NAME).then(async cache =>
             await cache.match(event.request) ||
             fetch(event.request)
         )
     );
-
 });
-
-// FIN DU PROGRAMME V215
+// FIN DU PROGRAMME V216
