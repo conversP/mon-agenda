@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 
 <meta charset="UTF-8">
 
@@ -17,7 +17,7 @@
 
 <link rel="manifest" href="manifest.json">
 
-<title>Mon Agenda V215 SYNC MOBILE</title>
+<title>Mon Agenda V216 SYNC MOBILE</title>
 
 <!-- ==================================================
      DEBUT DU BLOC 1/6 V215 SYNC MOBILE
@@ -1435,7 +1435,7 @@ img{
 
 <header>
 
-  📅 Mon Agenda V215 SYNC MOBILE
+  📅 Mon Agenda V216 SYNC MOBILE
 
 </header>
 
@@ -1982,15 +1982,20 @@ img{
 
       </label>
 
+      <!-- DEBUT MODIFICATION 1 - HEURE DE FIN V216 -->
       <label>
-
         Heure de fin
-
-        <input name="endtime"
-          inputmode="numeric"
-          maxlength="5">
-
+        <select name="endhour"
+          id="endHours">
+        </select>
       </label>
+      <label>
+        Minutes de fin
+        <select name="endminute"
+          id="endMinutes">
+        </select>
+      </label>
+      <!-- FIN MODIFICATION 1 - HEURE DE FIN V216 -->
 
       <label>
 
@@ -4039,7 +4044,7 @@ img{
 
       <strong>
 
-        Mon Agenda V215 SYNC MOBILE
+        Mon Agenda V216 SYNC MOBILE
 
       </strong>
 
@@ -4161,7 +4166,7 @@ img{
 
   <strong>
 
-    📅 Mon Agenda V215 SYNC MOBILE
+    📅 Mon Agenda V216 SYNC MOBILE
 
   </strong>
 
@@ -7327,7 +7332,10 @@ function openEvent(i=-1){
 
     minute:e.time?e.time.slice(3,5):"00",
 
-    endtime:e.endtime,
+    // DEBUT MODIFICATION 2 - HEURE DE FIN V216
+    endhour:e.endtime?e.endtime.slice(0,2):"",
+    endminute:e.endtime?e.endtime.slice(3,5):"00",
+    // FIN MODIFICATION 2 - HEURE DE FIN V216
 
     cat:e.cat||"Personnel",
 
@@ -7549,7 +7557,14 @@ $("eventForm").onsubmit=e=>{
 
     "";
 
+  // DEBUT MODIFICATION 3 - HEURE DE FIN V216
+  o.endtime=o.endhour?
+    o.endhour+":"+o.endminute:
+    "";
+  delete o.endhour;
+  delete o.endminute;
   o.endtime=normalizeTime(o.endtime);
+  // FIN MODIFICATION 3 - HEURE DE FIN V216
 
   if(o.endtime===null){
 
@@ -18826,6 +18841,26 @@ function initialize(){
 
   }
 
+  // DEBUT MODIFICATION 4 - HEURE DE FIN V216
+  $("endHours").replaceChildren();
+  $("endHours").add(
+    new Option("Sans heure de fin","")
+  );
+  for(let i=0;i<24;i++){
+    let v=String(i).padStart(2,"0");
+    $("endHours").add(
+      new Option(v+" h",v)
+    );
+  }
+  $("endMinutes").replaceChildren();
+  for(let i=0;i<60;i++){
+    let v=String(i).padStart(2,"0");
+    $("endMinutes").add(
+      new Option(v+" min",v)
+    );
+  }
+  // FIN MODIFICATION 4 - HEURE DE FIN V216
+
   // ==================================================
   // INITIALISATION DU CALENDRIER
   // ==================================================
@@ -18975,6 +19010,79 @@ function initialize(){
     10000
 
   );
+
+  // DEBUT MODIFICATION 5 - POPUP DES RENDEZ-VOUS V216
+  function showOpeningPopup(){
+    let old=document.getElementById("openingPopup");
+    if(old){
+      old.remove();
+    }
+    let now=new Date();
+    let today=iso(now);
+    let list=[];
+    for(let e of data.events){
+      if(!e.time||e.done){
+        continue;
+      }
+      if(!occurs(e,today)){
+        continue;
+      }
+      if(Array.isArray(e.completedDates)&&
+        e.completedDates.includes(today)){
+        continue;
+      }
+      let t=new Date(today+"T"+e.time).getTime();
+      let min=Math.round((t-now.getTime())/60000);
+      if(!Number.isFinite(min)||min<0){
+        continue;
+      }
+      list.push({title:e.title,time:e.time,min:min});
+    }
+    if(!list.length){
+      return;
+    }
+    list.sort((a,b)=>a.min-b.min);
+    let overlay=document.createElement("div");
+    overlay.id="openingPopup";
+    overlay.setAttribute("role","dialog");
+    overlay.style.cssText=
+      "position:fixed;left:0;top:0;right:0;bottom:0;"+
+      "background:rgba(0,0,0,.45);z-index:99999;"+
+      "display:flex;align-items:center;"+
+      "justify-content:center;padding:16px;";
+    let box=document.createElement("div");
+    box.style.cssText=
+      "background:#fff3cd;color:#694800;"+
+      "border-radius:12px;padding:16px;"+
+      "max-width:420px;width:100%;"+
+      "max-height:80vh;overflow:auto;"+
+      "box-shadow:0 6px 24px rgba(0,0,0,.35);";
+    let h=document.createElement("strong");
+    h.style.cssText="display:block;font-size:18px;margin-bottom:8px;";
+    h.textContent="\uD83D\uDD14 Rendez-vous d'aujourd'hui";
+    box.append(h);
+    for(let r of list){
+      let p=document.createElement("p");
+      let delay=r.min<60?
+        r.min+" min":
+        Math.floor(r.min/60)+" h "+
+        String(r.min%60).padStart(2,"0");
+      p.textContent=
+        r.time+" : "+r.title+
+        " (dans "+delay+")";
+      box.append(p);
+    }
+    let close=document.createElement("button");
+    close.type="button";
+    close.style.cssText="width:100%;margin-top:10px;font-weight:bold;";
+    close.textContent="\u2713 OK";
+    close.addEventListener("click",()=>overlay.remove());
+    box.append(close);
+    overlay.append(box);
+    document.body.append(overlay);
+  }
+  showOpeningPopup();
+  // FIN MODIFICATION 5 - POPUP DES RENDEZ-VOUS V216
 
   // ==================================================
   // CONTROLE DES SYNCHRONISATIONS
